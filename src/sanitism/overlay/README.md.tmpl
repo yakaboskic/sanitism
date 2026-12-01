@@ -80,5 +80,18 @@ A Pages site is **public**, even from a private repository.
 ## Upgrading the tools
 
 `docs/pyproject.toml` pins document-sanity and `present/pyproject.toml` pins
-presentation-sanity, each to a release tag. Move a tag, then `uv lock && uv sync`
-at the root. Each tool's README says what a release changed.
+presentation-sanity, each to a release tag. One command moves both to the
+newest releases, re-resolves the one `uv.lock`, refreshes both agent skills
+and adds what `present/shared/` lacks:
+
+```bash
+uvx sanitism@latest update
+uv sync
+make check
+```
+
+`--dry-run` says what would change. One side at a time works too:
+`uvx document-sanity@latest update` inside `docs/`,
+`uvx presentation-sanity@latest update` inside `present/`. Each tool's
+[release notes](https://github.com/yakaboskic/sanitism#the-tools) say what a
+release changed.

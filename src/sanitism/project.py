@@ -419,3 +419,50 @@ def pages_init(
                 "root): delete it"
             )
     return path, notes
+
+
+# ── update ───────────────────────────────────────────────────────────────────
+
+def update_project(
+    root: Path, *, shared: bool = False, lock: bool = True, dry_run: bool = False
+) -> int:
+    """Bring both sides up to the tools installed next to this package.
+
+    Runs each tool's own `update` in its folder (the pin, the agent skill at
+    this root, and for `present/` the shared Vue layer), then re-resolves the
+    workspace's one lock. Returns a process exit code; the tools print what
+    they did.
+    """
+    flags = ["--no-lock"] + (["--dry-run"] if dry_run else [])
+    status = 0
+    for module, folder, extra in (
+        ("document_sanity", DOCS, []),
+        ("presentation_sanity", PRESENT, ["--shared"] if shared else []),
+    ):
+        proc = subprocess.run(
+            [sys.executable, "-m", module, "update", "--root", str(root / folder), *flags, *extra]
+        )
+        status = status or proc.returncode
+    workflow = root / WORKFLOW
+    if workflow.is_file():
+        m = re.search(r"Written by `sanitism pages init` \(v([^)]+)\)", workflow.read_text(encoding="utf-8"))
+        if m and m.group(1) != __version__:
+            print(f"  note: {WORKFLOW} was written by sanitism v{m.group(1)}: "
+                  "`sanitism pages init --force` regenerates it")
+    if status or dry_run:
+        return status
+    if not lock:
+        print("  uv.lock: not run (--no-lock): run `uv lock`")
+    elif shutil.which("uv") is None:
+        print("  uv.lock: uv not found: install it, then run `uv lock`")
+    else:
+        proc = subprocess.run(["uv", "lock"], cwd=root, capture_output=True, text=True)
+        if proc.returncode != 0:
+            tail = "\n".join(
+                "    " + line for line in (proc.stderr.strip() or proc.stdout.strip()).splitlines()[-6:])
+            print(f"  uv.lock: `uv lock` failed; the pins are moved, fix this and run it again:\n{tail}",
+                  file=sys.stderr)
+            return 1
+        print("  uv.lock: re-resolved (one lock for docs/ and present/)")
+    print("\n  next:\n    uv sync                # install the new releases")
+    return 0

@@ -93,6 +93,22 @@ def cmd_pages_init(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_update(args: argparse.Namespace) -> int:
+    root = pj.find_root(Path(args.root))
+    if root is None:
+        print(
+            f"  error: no sanitism project at or above {Path(args.root).resolve()} "
+            f"(a folder with {pj.DOCS}/, {pj.PRESENT}/ and a Makefile)",
+            file=sys.stderr,
+        )
+        return 1
+    if args.dry_run:
+        print("  (dry run: nothing is written)")
+    return pj.update_project(
+        root, shared=args.shared, lock=not args.no_lock, dry_run=args.dry_run
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sanitism",
@@ -128,6 +144,25 @@ def build_parser() -> argparse.ArgumentParser:
     p_init.add_argument("--force", action="store_true", help="Overwrite files that already exist")
     p_init.add_argument("--no-skills", action="store_true", help="Don't install the agent skills")
     p_init.set_defaults(func=cmd_init)
+
+    p_update = sub.add_parser(
+        "update",
+        help="Bring docs/ and present/ up to the current releases of both tools",
+        description=(
+            "Run `document-sanity update` in docs/ and `presentation-sanity update` in "
+            "present/, with the tools installed next to this package: each moves its "
+            "version pin, refreshes its agent skill at the repository root, and "
+            "present/ gets the files its shared/ Vue layer lacks. Then re-resolve "
+            "the one uv.lock. Run the newest release to update to it: "
+            "`uvx sanitism@latest update`."
+        ),
+    )
+    p_update.add_argument("--root", "-r", default=".", help="Where to start (the root is found by walking up)")
+    p_update.add_argument("--shared", action="store_true",
+                          help="Also take the template's version of present/shared/ files that differ")
+    p_update.add_argument("--no-lock", action="store_true", help="Don't run `uv lock`")
+    p_update.add_argument("--dry-run", action="store_true", help="Say what would change; write nothing")
+    p_update.set_defaults(func=cmd_update)
 
     p_pages = sub.add_parser("pages", help="Publish on GitHub Pages")
     pages_sub = p_pages.add_subparsers(dest="pages_command")

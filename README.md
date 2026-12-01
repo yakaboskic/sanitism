@@ -41,6 +41,18 @@ The repository root is deliberately not a project of either tool: each tool
 finds its own root by walking up, so its commands run inside `docs/` or
 `present/`, or from the root with `--root`.
 
+`uvx sanitism@latest update` brings an existing joint project up to the
+newest releases: it runs each tool's own `update` in its folder (the version
+pin, the agent skill at the root, the files `present/shared/` lacks) and
+re-resolves the one `uv.lock`. Each tool has the same command for a project
+of its own: `uvx document-sanity@latest update`,
+`uvx presentation-sanity@latest update`.
+
+### The tools
+
+- [document-sanity](https://github.com/yakaboskic/document-sanity) ([releases](https://github.com/yakaboskic/document-sanity/releases))
+- [presentation-sanity](https://github.com/yakaboskic/presentation-sanity) ([releases](https://github.com/yakaboskic/presentation-sanity/releases))
+
 `sanitism pages init` writes the one GitHub Pages workflow a joint repository
 needs (each tool's own `pages init` writes a workflow inside its folder, where
 GitHub never runs it). It calls `make site`, which builds `docs/` to

@@ -330,21 +330,26 @@ def create_project(
 
 
 def git_init(dest: Path, message: str) -> str:
-    """`git init` (when not already a repository) and one commit; says what happened."""
+    """`git init` and a first commit; says what happened.
+
+    A folder that is already inside a repository is left alone, as both tools'
+    own `init --git` do: `git add -A` there would stage the enclosing tree.
+    """
     if shutil.which("git") is None:
         return "git not found: skipped"
 
     def run(*args: str) -> subprocess.CompletedProcess[str]:
-        return subprocess.run(["git", "-C", str(dest), *args], capture_output=True, text=True)
+        return subprocess.run(["git", *args], cwd=dest, capture_output=True, text=True)
 
-    inside = run("rev-parse", "--is-inside-work-tree").stdout.strip() == "true"
-    if not inside and run("init", "-q").returncode != 0:
+    if run("rev-parse", "--is-inside-work-tree").stdout.strip() == "true":
+        return "already inside a git repository: left it alone (commit when ready)"
+    if run("init", "-q", "-b", "main").returncode != 0 and run("init", "-q").returncode != 0:
         return "git init failed"
     run("add", "-A")
     commit = run("commit", "-q", "-m", message)
     if commit.returncode != 0:
-        return "files staged; commit failed (set git user.name and user.email), commit them yourself"
-    return "committed" if inside else "git init, first commit made"
+        return "git repository created; the first commit failed (set git user.name and user.email)"
+    return "git repository created with a first commit"
 
 
 # ── pages ────────────────────────────────────────────────────────────────────

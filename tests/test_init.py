@@ -167,3 +167,25 @@ def test_pages_init_writes_one_workflow_at_the_root(made: Path, capsys):
 def test_pages_init_outside_a_project(tmp_path: Path, capsys):
     assert main(["pages", "init", "--root", str(tmp_path)]) == 1
     assert "no sanitism project" in capsys.readouterr().err
+
+
+def test_git_makes_one_commit_and_leaves_an_enclosing_repository_alone(tmp_path: Path, capsys):
+    def git(cwd: Path, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=cwd, capture_output=True, text=True).stdout.strip()
+
+    fresh = tmp_path / "fresh"
+    assert main(["init", str(fresh), *ANSWERS, "--git", "--no-skills"]) == 0
+    capsys.readouterr()
+    if git(fresh, "rev-list", "--count", "HEAD") != "1":     # no git identity on this machine
+        pytest.skip("git could not commit here")
+    assert git(fresh, "status", "--porcelain") == ""
+    assert git(fresh, "ls-files", "shared/manifest.yaml", "docs/pyproject.toml") != ""
+
+    outer = tmp_path / "outer"
+    outer.mkdir()
+    git(outer, "init", "-q")
+    (outer / "unrelated.txt").write_text("not ours\n")
+    assert main(["init", str(outer / "inner"), *ANSWERS, "--git", "--no-skills"]) == 0
+    assert "left it alone" in capsys.readouterr().out
+    assert git(outer, "diff", "--cached", "--name-only") == ""      # nothing staged
+    assert not (outer / "inner" / ".git").exists()

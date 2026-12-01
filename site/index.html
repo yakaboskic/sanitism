@@ -447,6 +447,25 @@
           <p class="note">That run wrote <button class="num" type="button" data-name="files_written" data-description="Files init wrote for a new paper project, with both starters and the agent skill." data-inputs="document-sanity 0.2.2 from PyPI|document-sanity-template@be2c124" data-command="uvx document-sanity init my-paper" data-updated="2026-10-18">58</button> files. For a set of talks, run the same command with <code>presentation-sanity</code> in place of <code>document-sanity</code>.</p>
         </div>
       </div>
+
+      <div class="pkg" id="together">
+        <h3>The paper and its talks, in one repo</h3>
+        <div class="prose">
+          <p>When a paper, its proposal, the talks and the posts are about the same work, they quote the same numbers, figures and tables. <code>sanitism init</code> sets up one repository for all of it: a document project in <code>docs/</code>, a presentation project in <code>present/</code>, and a <code>shared/</code> folder whose manifest both import from. A number declared there is <code>{{cohort_size}}</code> in the paper and <code>&lt;DataValue var="cohort_size" /&gt;</code> in the deck, with one provenance record behind both.</p>
+        </div>
+<pre class="term" aria-label="Terminal session"><span class="p">$ </span>uvx sanitism init my-project
+
+  <span class="ok">→</span> my-project  (document-sanity 0.3.0, presentation-sanity 0.5.0)
+    docs/      src/manuscript/, src/proposal/
+    present/   presentations/kickoff/
+    shared/    manifest.yaml, imported by every manifest above
+
+  next:
+    cd my-project
+    make install                   <span class="c"># one environment for the whole repo</span>
+    make check                     <span class="c"># both sides, before you share</span></pre>
+        <p class="note">One <code>pyproject.toml</code> at the root gives the paper and the talks the same Python environment, and one command keeps an existing project current: <code>uvx sanitism@latest update</code> (or <code>uvx document-sanity@latest update</code> and <code>uvx presentation-sanity@latest update</code> for a project of one tool).</p>
+      </div>
     </section>
 
     <section aria-labelledby="flow-h">

@@ -1,0 +1,26 @@
+# shared/
+
+What the paper and the talks both quote, declared once.
+
+| Here | In `docs/` (document-sanity) | In `present/` (presentation-sanity) |
+|---|---|---|
+| a variable in `manifest.yaml` | `{{name}}` | `<DataValue var="name" />` |
+| `figures/<id>/<id>.{pdf,png,svg}` + an entry under `figures:` | `{{fig:id}}` | `<FigureImage figure="id" />` |
+| `tables/<file>.csv` + an entry under `tables:` | `{{tab:id}}` | `<DataTable table="id" />` |
+
+Every manifest that should see these has an `imports:` block pointing here;
+`sanitism init` wrote one into each starter. A new document or project needs
+its own:
+
+```yaml
+imports:
+  - from: ../../../shared     # relative to that manifest; everything declared here
+```
+
+An import resolves or the build stops, and a name can't be declared both here
+and in a manifest that imports it. The rules, in full:
+[imports](https://github.com/yakaboskic/document-sanity/blob/main/docs/imports.md).
+
+Data and the scripts that produce these values can live here too
+(`shared/data/`, `shared/scripts/`); the `source` and `command` fields of a
+variable are relative to this folder.

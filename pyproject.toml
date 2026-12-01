@@ -1,0 +1,53 @@
+[project]
+name = "sanitism"
+version = "0.1.0"
+description = "One repository for a paper, its talks and what they share: `uvx sanitism init` sets up document-sanity and presentation-sanity side by side, with a shared manifest both import from."
+readme = "PYPI.md"
+requires-python = ">=3.10"
+license = "MIT"
+authors = [{ name = "Chase Yakaboski" }]
+keywords = ["sanitism", "document-sanity", "presentation-sanity", "manuscripts", "slides", "provenance"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Scientific/Engineering",
+]
+# `init` runs each tool's own `init`, so the project it makes carries the
+# template and the version pin of the tools installed next to this package.
+# Both need the releases that read `imports:` (document-sanity 0.3,
+# presentation-sanity 0.5).
+dependencies = [
+    "document-sanity>=0.3.0,<0.4",
+    "presentation-sanity>=0.5.0,<0.6",
+    "pyyaml>=6.0",
+]
+
+[project.urls]
+Homepage = "https://sanitism.dev"
+Repository = "https://github.com/yakaboskic/sanitism"
+Issues = "https://github.com/yakaboskic/sanitism/issues"
+
+[project.scripts]
+sanitism = "sanitism.cli:main"
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+# The repo also holds the landing page (site/, figures/, media/); only the
+# package and its tests go into a release.
+[tool.hatch.build.targets.sdist]
+include = ["/PYPI.md", "/src", "/tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sanitism"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

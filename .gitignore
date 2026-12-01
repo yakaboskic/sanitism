@@ -4,3 +4,9 @@ media/videos/
 media/images/
 media/texts/
 __pycache__/
+
+# the sanitism package
+.venv/
+dist/
+.pytest_cache/
+*.egg-info/

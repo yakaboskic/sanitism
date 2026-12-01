@@ -1,0 +1,41 @@
+# AGENTS.md
+
+This repository holds one piece of work and everything written about it.
+
+| Folder | What it is | Tool, and its project root |
+|---|---|---|
+| `docs/` | papers and proposals: `src/<doc>/manifest.yaml` + Markdown → PDF, HTML, Word | document-sanity; its ROOT is `docs/` |
+| `present/` | talks and posts: `manifest.yaml` + `presentations/<id>/` → Slidev decks, VitePress blogs | presentation-sanity; its ROOT is `present/` |
+| `shared/` | `manifest.yaml`, `figures/`, `tables/`: what both sides quote | imported by the manifests on both sides |
+
+How to work on each side is in that tool's agent skill, installed at this
+root: `.claude/skills/document-sanity/` and
+`.claude/skills/presentation-sanity/` (also under `.agents/skills/`). Start
+with the skill's `SKILL.md`. Both skills look for their project root by
+walking up from the current folder; **here it is the subfolder above, not this
+root**, and `init` is never the answer in this repository.
+
+## Rules for this repository
+
+- **The repository root is not a project of either tool.** Run
+  `uv run document-sanity … --root docs` and
+  `uv run presentation-sanity … --root present` (or `cd` into the folder).
+  Never create `manifest.yaml`, `presentations/` or `src/` at the root.
+- **Anything quoted on both sides lives in `shared/manifest.yaml`** and is
+  imported. Before adding a variable, figure or table to a document or to
+  `present/manifest.yaml`, look there, and in the other side's manifest. If it
+  exists, use it; if the other side now needs something that is defined
+  locally, move the definition to `shared/` and delete the local one. A name
+  defined in both places is a build error by design. Never retype a number.
+- **Never invent provenance.** `source`, `data`, `command` and `updated` say
+  where a value came from. Leave them out rather than guess.
+- **One environment.** Python packages go in the root `pyproject.toml`
+  (`uv add` at the root); `uv sync` at the root installs both tools.
+- **`make check` before you say done.** It runs both tools' checks.
+- Each folder's own `AGENTS.md` or `README.md` has that side's ground rules;
+  they apply inside it.
+
+## This project
+
+<!-- What this work is, who the audience is, target venues, deadlines,
+     conventions the documents and talks should follow. -->

@@ -1,14 +1,15 @@
 # sanitism
 
-Landing page for [sanitism.dev](https://sanitism.dev), the home of
+One repository for a paper, its talks and the numbers they share.
+`uvx sanitism init` sets up
 [document-sanity](https://github.com/yakaboskic/document-sanity) and
-[presentation-sanity](https://github.com/yakaboskic/presentation-sanity).
+[presentation-sanity](https://github.com/yakaboskic/presentation-sanity) side
+by side, with a shared manifest both import from.
 
 Built for autists to communicate their work, sanely.
 
-This repository holds two things: the landing page (`site/`) and the
-`sanitism` package (`src/sanitism/`), the command that sets up a joint
-project.
+This repository holds two things: the `sanitism` package (`src/sanitism/`)
+and the landing page at [sanitism.dev](https://sanitism.dev) (`site/`).
 
 ## `uvx sanitism init`
 

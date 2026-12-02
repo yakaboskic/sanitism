@@ -1,0 +1,31 @@
+[project]
+name = "@@SLUG@@"
+version = "0.1.0"
+description = "@@DESCRIPTION@@"
+requires-python = ">=3.10"
+# One environment and one uv.lock for the whole repository. `docs` and
+# `present` are workspace members, each pinning its own tool to a release.
+# Packages the paper and the talks both use (analysis, plotting) go here.
+dependencies = [
+    "@@SLUG@@-docs",
+    "@@SLUG@@-present",
+]
+
+# manim renders present/scenes/*.py (the machine needs ffmpeg, cairo, pango and
+# LaTeX). `uv sync` installs it; `uv sync --no-default-groups` leaves it out,
+# which is what the Pages workflow and a co-author without those tools use.
+# In a workspace this group has to be declared here: the one in
+# present/pyproject.toml only applies when that folder is synced on its own.
+[dependency-groups]
+manim = ["presentation-sanity[manim]"]
+
+[tool.uv]
+package = false
+default-groups = ["manim"]
+
+[tool.uv.workspace]
+members = ["docs", "present"]
+
+[tool.uv.sources]
+@@SLUG@@-docs = { workspace = true }
+@@SLUG@@-present = { workspace = true }

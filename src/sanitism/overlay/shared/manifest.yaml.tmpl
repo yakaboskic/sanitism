@@ -1,0 +1,35 @@
+# What the paper and the talks both quote. Every document under docs/ and the
+# presentation project in present/ import from this file (see `imports:` in
+# their manifests), so a number, figure or table declared here is written
+# down once.
+#
+#   docs:     {{example_shared_count}}   {{fig:<id>}}   {{tab:example_shared_table}}
+#   present:  <DataValue var="example_shared_count" />
+#             <FigureImage figure="<id>" />   <DataTable table="example_shared_table" />
+#
+# A name declared here can't also be declared in a manifest that imports it:
+# move the definition, don't copy it. Rules: document-sanity's docs/imports.md.
+
+variables:
+  # An example. Replace it with a number your paper and your talks both quote.
+  example_shared_count:
+    value: 12453
+    format: ","                 # the format a bare token or <DataValue> uses
+    description: "Participants after QC filtering (an example value)"
+    # Where it comes from. Informational: nothing here is run by a build.
+    # source: "data/results.csv"
+    # command: "python scripts/qc.py data/raw/ --out data/results.csv"
+    # updated: "2026-01-01"
+
+# One folder per figure, in as many formats as you have:
+#   figures/<id>/<id>.pdf   print (the PDF)
+#   figures/<id>/<id>.png   Word, and decks when there is no .svg
+#   figures/<id>/<id>.svg   the HTML viewer, decks and posts
+# Declare it here, then use it by id on either side.
+# figures:
+#   study_design:
+#     width: "0.8\\textwidth"
+
+tables:
+  example_shared_table:
+    source: tables/example.csv   # csv, tsv or a markdown pipe table

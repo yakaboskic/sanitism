@@ -6,6 +6,82 @@ Landing page for [sanitism.dev](https://sanitism.dev), the home of
 
 Built for autists to communicate their work, sanely.
 
+This repository holds two things: the landing page (`site/`) and the
+`sanitism` package (`src/sanitism/`), the command that sets up a joint
+project.
+
+## `uvx sanitism init`
+
+```bash
+uvx sanitism init my-project
+```
+
+One repository for a piece of work and everything written about it:
+
+```
+my-project/
+├── docs/        papers and proposals       (document-sanity)
+├── present/     slide decks and blog posts (presentation-sanity)
+├── shared/      manifest.yaml, figures/, tables/: what both sides quote
+├── pyproject.toml   a uv workspace: one environment, one lock
+├── Makefile         install, check, site, shortcuts into each side
+├── README.md  AGENTS.md
+└── .claude/skills/  .agents/skills/    both tools' agent skills
+```
+
+`init` is not a third template. It runs `document-sanity init` into `docs/`
+and `presentation-sanity init` into `present/`, each from the snapshot and
+with the version pin of the tool installed next to it, then adds the root
+layer above. Every starter manifest gets an `imports:` block pointing at
+`shared/`, so a number declared in `shared/manifest.yaml` is `{{name}}` in the
+paper and `<DataValue var="name" />` in the deck, with one provenance record
+behind both ([how imports work](https://github.com/yakaboskic/document-sanity/blob/main/docs/imports.md)).
+
+The repository root is deliberately not a project of either tool: each tool
+finds its own root by walking up, so its commands run inside `docs/` or
+`present/`, or from the root with `--root`.
+
+`uvx sanitism@latest update` brings an existing joint project up to the
+newest releases: it runs each tool's own `update` in its folder (the version
+pin, the agent skill at the root, the files `present/shared/` lacks) and
+re-resolves the one `uv.lock`. Each tool has the same command for a project
+of its own: `uvx document-sanity@latest update`,
+`uvx presentation-sanity@latest update`.
+
+### The tools
+
+- [document-sanity](https://github.com/yakaboskic/document-sanity) ([releases](https://github.com/yakaboskic/document-sanity/releases))
+- [presentation-sanity](https://github.com/yakaboskic/presentation-sanity) ([releases](https://github.com/yakaboskic/presentation-sanity/releases))
+
+`sanitism pages init` writes the one GitHub Pages workflow a joint repository
+needs (each tool's own `pages init` writes a workflow inside its folder, where
+GitHub never runs it). It calls `make site`, which builds `docs/` to
+`site/docs/` and `present/` to `site/present/`.
+
+### Working on the package
+
+```bash
+uv sync && uv run pytest
+uv run sanitism init /tmp/try --yes
+```
+
+`src/sanitism/overlay/` holds the root files as templates (`@@NAME@@` is
+filled in by `project.py`). The tests run both tools' real `init`, so they
+need the releases this package depends on (document-sanity 0.3 and
+presentation-sanity 0.5, the first that read `imports:`).
+
+### Releasing the package
+
+Bump `version` in `pyproject.toml` and `__version__` in
+`src/sanitism/__init__.py`, `uv lock`, push, then tag and publish a GitHub
+release (`vX.Y.Z`). [`release.yml`](.github/workflows/release.yml) tests,
+builds, starts a project from the wheel and uploads to PyPI through trusted
+publishing. That needs a one-time setup on pypi.org: a trusted publisher for
+project `sanitism`, repository `yakaboskic/sanitism`, workflow `release.yml`,
+environment `pypi`.
+
+## The landing page
+
 `site/` is published to GitHub Pages by
 [`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to
 `main`. The custom domain is set in the repo's Pages settings, so no `CNAME`

@@ -1,0 +1,53 @@
+.PHONY: help install check dev site clean
+
+# Where the site will be served from: empty at a domain root, "/<repo>" for a
+# GitHub project site. The Pages workflow passes it.
+BASE ?=
+# Extra flags for each side of `make site`, e.g. DOCS_FLAGS=--no-pdf on a
+# machine without TeX.
+DOCS_FLAGS ?=
+PRESENT_FLAGS ?=
+UV_RUN ?= uv run
+
+help:
+	@echo "Targets:"
+	@echo "  install      One environment for the repo (uv sync) and present/'s Node packages"
+	@echo "  check        Every document and every presentation: do all references resolve?"
+	@echo "  docs-<x>     A target of docs/Makefile, from here: make docs-pdf VERSION=manuscript"
+	@echo "  dev          A deck or post with live reload: make dev TARGET=kickoff:slides"
+	@echo "  site         docs/ and present/ built into site/ (what Pages publishes)"
+	@echo "  clean        Remove the built site/ folders"
+	@echo ""
+	@echo "Each side also works on its own: cd docs (document-sanity), cd present"
+	@echo "(presentation-sanity). What they share is declared in shared/manifest.yaml."
+
+install:
+	uv sync
+	cd present && npm install
+
+check:
+	$(UV_RUN) document-sanity check --root docs
+	$(UV_RUN) presentation-sanity check --root present
+
+# Everything in docs/Makefile, without leaving the root:
+#   make docs-html VERSION=manuscript     make docs-word     make docs-preview
+docs-%:
+	$(MAKE) -C docs $*
+
+dev:
+	$(UV_RUN) presentation-sanity dev --root present $(TARGET)
+
+# docs/ → site/docs/, present/ → site/present/, and an index linking both.
+# A blog needs to know its final URL, hence BASE.
+site:
+	$(UV_RUN) document-sanity site --root docs $(DOCS_FLAGS)
+	$(UV_RUN) presentation-sanity build --root present $(PRESENT_FLAGS) --base "$(BASE)/present/"
+	rm -rf site
+	mkdir -p site
+	cp -R docs/site site/docs
+	cp -R present/site site/present
+	@printf '%s\n' '@@INDEX_HTML@@' > site/index.html
+	@echo "  → site/index.html"
+
+clean:
+	rm -rf site docs/site present/site

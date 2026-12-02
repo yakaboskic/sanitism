@@ -1,0 +1,97 @@
+# @@TITLE@@
+
+@@DESCRIPTION@@
+
+One repository for the work and everything written about it, set up by
+[sanitism](https://sanitism.dev).
+
+```
+@@SLUG@@/
+├── docs/        papers and proposals: Markdown + one manifest per document
+│                → PDF, HTML and Word        (document-sanity)
+├── present/     talks and posts: one manifest, many presentations
+│                → Slidev decks and VitePress blogs   (presentation-sanity)
+├── shared/      manifest.yaml, figures/, tables/: what both sides quote
+├── pyproject.toml   one environment and one uv.lock for the whole repo
+└── Makefile         install, check, site, and shortcuts into each side
+```
+
+## Start
+
+```bash
+make install                              # uv sync, and npm install in present/
+make docs-html VERSION=@@FIRST_DOC@@          # → docs/out/@@FIRST_DOC@@/html/index.html
+make dev TARGET=@@FIRST_PRESENTATION@@:slides           # the deck, with live reload
+make check                                # before you share anything
+```
+
+`uv sync` needs manim's system libraries (ffmpeg, cairo, pango, LaTeX) for
+`present/scenes/`; `uv sync --no-default-groups` skips manim. Commit the
+`uv.lock` the first sync writes.
+
+Each side is a complete project of its tool, so its own README and commands
+apply inside it: `cd docs` and `uv run document-sanity …`, or `cd present` and
+`uv run presentation-sanity …`. From the root, pass `--root docs` or
+`--root present`.
+
+## One number, everywhere
+
+Anything the paper and a talk both quote is declared once in
+[`shared/manifest.yaml`](shared/manifest.yaml):
+
+```yaml
+variables:
+  cohort_size:
+    value: 12453
+    format: ","
+    description: "Participants after QC filtering"
+    source: "data/results.csv"
+    command: "python scripts/qc.py data/raw/ --out data/results.csv"
+```
+
+| | In `docs/` | In `present/` |
+|---|---|---|
+| a variable | `{{cohort_size}}` | `<DataValue var="cohort_size" />` |
+| a figure in `shared/figures/<id>/` | `{{fig:id}}` | `<FigureImage figure="id" />` |
+| a table in `shared/tables/` | `{{tab:id}}` | `<DataTable table="id" />` |
+
+Change the value there and the PDF, the Word file, the HTML viewer, the deck
+and the post all follow on the next build, each showing the same provenance.
+The manifests under `docs/src/` and `present/manifest.yaml` already import
+everything `shared/` declares; a manifest can import from another document or
+from the presentation project the same way. See [shared/README.md](shared/README.md).
+
+## Python packages
+
+The root `pyproject.toml` is a uv workspace over `docs/` and `present/`, so
+there is one `.venv` and one `uv.lock`. Add what your analysis needs with
+`uv add <package>` at the root; scripts for the paper and for the talks then
+import the same versions.
+
+## Publish
+
+```bash
+make site                                 # docs/ and present/ → site/
+uvx sanitism pages init                   # one GitHub Pages workflow for both
+```
+
+A Pages site is **public**, even from a private repository.
+
+## Upgrading the tools
+
+`docs/pyproject.toml` pins document-sanity and `present/pyproject.toml` pins
+presentation-sanity, each to a release tag. One command moves both to the
+newest releases, re-resolves the one `uv.lock`, refreshes both agent skills
+and adds what `present/shared/` lacks:
+
+```bash
+uvx sanitism@latest update
+uv sync
+make check
+```
+
+`--dry-run` says what would change. One side at a time works too:
+`uvx document-sanity@latest update` inside `docs/`,
+`uvx presentation-sanity@latest update` inside `present/`. Each tool's
+[release notes](https://github.com/yakaboskic/sanitism#the-tools) say what a
+release changed.

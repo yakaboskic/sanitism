@@ -59,6 +59,23 @@ needs (each tool's own `pages init` writes a workflow inside its folder, where
 GitHub never runs it). It calls `make site`, which builds `docs/` to
 `site/docs/` and `present/` to `site/present/`.
 
+### Accounts, run records and the evidence file
+
+A number in the paper can be traced to the run that made it. Four commands
+do the bookkeeping:
+
+```bash
+sanitism runs record PIPELINE --job JOB --outputs OUTPUTS.json   # after a run: pipelines/PIPELINE/runs/<run>.yaml
+sanitism accounts mint      # minted DAPPER ids, in .sanitism/accounts/
+sanitism accounts lint      # check every account under accounts/
+sanitism accounts export    # shared/evidence.json, which document-sanity reads
+```
+
+`runs record` does not run the workflow. It reads what the CWL runner printed,
+hashes every file, and says where its bytes are. The `accounts` commands need
+DAPPER, which the project names in its own `pyproject.toml`. The formats and
+every flag are in [docs/accounts-and-evidence.md](docs/accounts-and-evidence.md).
+
 ### Working on the package
 
 ```bash

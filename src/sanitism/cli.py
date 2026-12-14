@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -109,6 +110,134 @@ def cmd_update(args: argparse.Namespace) -> int:
     )
 
 
+def _root_or_error(start: str) -> Path | None:
+    root = pj.find_root(Path(start))
+    if root is None:
+        print(
+            f"  error: no sanitism project at or above {Path(start).resolve()} "
+            f"(a folder with {pj.DOCS}/, {pj.PRESENT}/ and a Makefile)",
+            file=sys.stderr,
+        )
+    return root
+
+
+def _shown(path: Path, root: Path) -> str:
+    path = path.resolve()
+    return path.relative_to(root).as_posix() if path.is_relative_to(root) else str(path)
+
+
+def cmd_runs_record(args: argparse.Namespace) -> int:
+    from . import runs as rr
+
+    root = _root_or_error(args.root)
+    if root is None:
+        return 1
+    run_args = rr.RunArgs(
+        pipeline=args.pipeline, job=Path(args.job), outputs=Path(args.outputs),
+        name=args.name, publish=args.publish or [], repeat=[Path(p) for p in args.repeat or []],
+        runner=args.runner, runner_version=args.runner_version,
+        batch_system=args.batch_system, force=args.force,
+    )
+    try:
+        path, record = rr.write_record(root, run_args)
+    except rr.RunError as e:
+        print(f"  error: {e}", file=sys.stderr)
+        return 1
+    print(f"  → {_shown(path, root)}  ({record['run']}, code_version {record['code_version'][:12]})")
+    for entry in record.get("inputs", []) + record["outputs"]:
+        print(f"    {entry['port']:<16} {entry['sha256'][:12]}  {', '.join(entry['locations'])}")
+    if "reproduced" in record:
+        r = record["reproduced"]
+        print(f"    reproduced: {r['runs']} runs, {'identical' if r['identical'] else 'NOT identical'}")
+    return 0
+
+
+def _accounts_call(fn):
+    """Run an accounts command, turning a missing DAPPER or a bad account into `error:`."""
+    from . import accounts as ac
+    from . import dapper as dp
+    from . import runs as rr
+
+    try:
+        return fn(ac)
+    except (dp.DapperMissing, ac.AccountError, rr.RunError) as e:
+        print(f"  error: {e}", file=sys.stderr)
+        return 1
+
+
+def cmd_accounts_mint(args: argparse.Namespace) -> int:
+    root = _root_or_error(args.root)
+    if root is None:
+        return 1
+    out = Path(args.out).resolve() if args.out else root / ".sanitism" / "accounts"
+
+    def run(ac) -> int:
+        written = ac.mint(root, out)
+        for path, count in written:
+            print(f"  → {_shown(path, root)}  ({count} ids)")
+        print(f"  → {_shown(out / 'handles.json', root)}")
+        if not written:
+            print(f"    no accounts under {ac.ACCOUNTS}/")
+        return 0
+
+    return _accounts_call(run)
+
+
+def cmd_accounts_lint(args: argparse.Namespace) -> int:
+    root = _root_or_error(args.root)
+    if root is None:
+        return 1
+
+    def run(ac) -> int:
+        results, overall = ac.lint(root)
+        errors = warnings = 0
+        for acc, findings, counts in results:
+            print(f"  {acc.file}")
+            for f in findings:
+                print(f"    {'not checked' if f.severity == 'note' else f.severity}: {f.message}")
+            errors += sum(f.severity == "error" for f in findings)
+            warnings += sum(f.severity == "warning" for f in findings)
+            print(f"    checked: {counts['locators']} value locator(s), {counts['files']} file(s) "
+                  f"against run records, {counts['repo']} repo: location(s)")
+        for f in overall:
+            print(f"  {f.severity}: {f.message}")
+            errors += f.severity == "error"
+        if not results:
+            print(f"  no accounts under {ac.ACCOUNTS}/")
+        print(f"  {'FAIL' if errors else 'PASS'}: {len(results)} account(s), "
+              f"{errors} error(s), {warnings} warning(s)")
+        return 1 if errors else 0
+
+    return _accounts_call(run)
+
+
+def cmd_accounts_export(args: argparse.Namespace) -> int:
+    root = _root_or_error(args.root)
+    if root is None:
+        return 1
+    out = Path(args.out).resolve() if args.out else root / "shared" / "evidence.json"
+
+    def run(ac) -> int:
+        text = ac.evidence_text(root)
+        shown = _shown(out, root)
+        if args.check:
+            current = out.read_bytes() if out.is_file() else None
+            if current == text.encode("utf-8"):
+                print(f"  {shown} is up to date")
+                return 0
+            what = "does not exist" if current is None else "differs from what export would write"
+            print(f"  error: {shown} {what}: run `sanitism accounts export`", file=sys.stderr)
+            return 1
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(text.encode("utf-8"))      # the same bytes on every platform
+        data = json.loads(text)
+        print(f"  → {shown}  ({len(data['objects'])} objects, {len(data['variables'])} variables, "
+              f"{len(data['files_by_sha256'])} files; DAPPER {data['dapper']})")
+        return 0
+
+    return _accounts_call(run)
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="sanitism",
@@ -181,6 +310,86 @@ def build_parser() -> argparse.ArgumentParser:
     p_pages_init.add_argument("--force", action="store_true", help="Replace an existing workflow")
     p_pages_init.set_defaults(func=cmd_pages_init)
     p_pages.set_defaults(func=lambda args: (p_pages.print_help(), 0)[1])
+
+    contract = "The formats are in docs/accounts-and-evidence.md."
+    p_runs = sub.add_parser("runs", help="Record runs of the workflows under pipelines/")
+    runs_sub = p_runs.add_subparsers(dest="runs_command")
+    p_record = runs_sub.add_parser(
+        "record",
+        help="Write pipelines/PIPELINE/runs/<run>.yaml from a finished run",
+        description=(
+            "Write a run record from what the CWL runner printed: the workflow and job "
+            "with their SHA-256, code_version (the git tree of workflow.cwl, tools/ and "
+            "scripts/), the parameters, the containers, and every input and output file "
+            "with its SHA-256 and where its bytes are (repo:, local: for a git-ignored "
+            "path, or a storage root from pipelines/roots.yaml). sanitism does not run "
+            "the workflow. " + contract
+        ),
+    )
+    p_record.add_argument("pipeline", metavar="PIPELINE", help="Folder name under pipelines/")
+    p_record.add_argument("--job", required=True, metavar="JOB",
+                          help="The job file the run used (relative to here, or else to the project root)")
+    p_record.add_argument("--outputs", required=True, metavar="OUTPUTS.json",
+                          help="What the runner printed: one entry per workflow output, each with a `path`")
+    p_record.add_argument("--name", metavar="RUN", help="Run name (default: today's date and the first free letter, 2026-12-14-a)")
+    p_record.add_argument("--publish", action="append", metavar="PORT=PATH",
+                          help="Copy an output into the repository at PATH (from the project root) "
+                               "and record that location; repeat for each")
+    p_record.add_argument("--repeat", action="append", metavar="OUTPUTS.json",
+                          help="The printed outputs of another run of the same job, to fill `reproduced`; repeatable")
+    p_record.add_argument("--runner", default="toil-cwl-runner", help="Runner name (default: toil-cwl-runner)")
+    p_record.add_argument("--runner-version", metavar="V", help="Runner version (default: ask `RUNNER --version`)")
+    p_record.add_argument("--batch-system", metavar="NAME", help="The runner's batch system, e.g. single_machine")
+    p_record.add_argument("--force", action="store_true", help="Replace an existing record of that name, and published files whose bytes differ")
+    p_record.add_argument("--root", "-r", default=".", help="Where to start (the root is found by walking up)")
+    p_record.set_defaults(func=cmd_runs_record)
+    p_runs.set_defaults(func=lambda args: (p_runs.print_help(), 0)[1])
+
+    p_acc = sub.add_parser("accounts", help="Mint, lint and export the accounts under accounts/ (needs DAPPER)")
+    acc_sub = p_acc.add_subparsers(dest="accounts_command")
+    p_mint = acc_sub.add_parser(
+        "mint",
+        help="Write each account with its minted ids, and the map of handles to ids",
+        description=(
+            "Mint the DAPPER ids of every account under accounts/ (collections/ aside) and "
+            "write DIR/<area>/<account>.dapper.yaml and DIR/handles.json. The account files "
+            "keep their draft ids. " + contract
+        ),
+    )
+    p_mint.add_argument("--out", metavar="DIR", help="Default: .sanitism/accounts/ at the project root")
+    p_mint.add_argument("--root", "-r", default=".", help="Where to start (the root is found by walking up)")
+    p_mint.set_defaults(func=cmd_accounts_mint)
+
+    p_lint = acc_sub.add_parser(
+        "lint",
+        help="Check every account; exit 1 on an error",
+        description=(
+            "Check every account: DAPPER's scientific-account profile and identity check; "
+            "every value locator against the file's bytes when they are here; every file a "
+            "run wrote or read is in a run record with that SHA-256; every repo: location "
+            "exists and has the recorded SHA-256; no score name is used by two claims. "
+            + contract
+        ),
+    )
+    p_lint.add_argument("--root", "-r", default=".", help="Where to start (the root is found by walking up)")
+    p_lint.set_defaults(func=cmd_accounts_lint)
+
+    p_export = acc_sub.add_parser(
+        "export",
+        help="Write the evidence file document-sanity reads (shared/evidence.json)",
+        description=(
+            "Write the evidence file: every record of every account by handle, the score "
+            "names a manifest can trace, and the files by SHA-256. It is a function of the "
+            "accounts, the run records and the workflow files only, so two exports of one "
+            "commit are the same bytes. " + contract
+        ),
+    )
+    p_export.add_argument("--out", metavar="FILE", help="Default: shared/evidence.json at the project root")
+    p_export.add_argument("--check", action="store_true",
+                          help="Write nothing; exit 1 when the file on disk differs from what export would write")
+    p_export.add_argument("--root", "-r", default=".", help="Where to start (the root is found by walking up)")
+    p_export.set_defaults(func=cmd_accounts_export)
+    p_acc.set_defaults(func=lambda args: (p_acc.print_help(), 0)[1])
     return parser
 
 

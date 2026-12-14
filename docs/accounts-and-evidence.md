@@ -17,15 +17,35 @@ same bytes, and a merge conflict in it is settled by exporting again.
 
 DAPPER is needed by `accounts mint`, `accounts lint` and `accounts export`, and by nothing else in
 sanitism. It is not a dependency of the `sanitism` package, because it is installed from a git tag
-and PyPI does not accept such a requirement. A project that keeps accounts names the release in its
-own `pyproject.toml`:
+and PyPI does not accept such a requirement. A project that keeps accounts pins one release in its
+own root `pyproject.toml`, the way `docs/` and `present/` each pin their tool, so every machine mints
+the same ids. `sanitism accounts install` does it, and needs no DAPPER itself:
 
-```toml
-dependencies = ["dapper-model[lint,locate] @ git+https://github.com/broadinstitute/dapper@0.3.4"]
+```bash
+uvx sanitism accounts install                 # the release this sanitism is tested with
+uvx sanitism accounts install --dapper 0.3.5  # another release (a tag of the DAPPER repository)
 ```
 
-sanitism reaches DAPPER through one module, `sanitism/dapper.py`. A command that needs DAPPER and
-does not find it stops with that line.
+It adds a dependency group, `accounts`, to the root `pyproject.toml` and to `[tool.uv]
+default-groups`, so `uv sync` installs DAPPER and `uv sync --no-default-groups` leaves it out:
+
+```toml
+[dependency-groups]
+accounts = [
+    "dapper-model[lint] @ git+https://github.com/broadinstitute/dapper@0.3.4",
+    "openpyxl>=3.1",
+]
+```
+
+DAPPER's `locate` extra is left out on purpose. It brings a PDF library that sanitism does not use,
+and whose Pillow pin can move the rest of the project's lock. openpyxl, which DAPPER reads
+spreadsheets with, is the part sanitism needs, so it is named on its own. Writing these lines by
+hand works as well. `sanitism update` never moves them: another release can mint other ids.
+
+The other accounts commands run in the project's environment, where DAPPER is installed:
+`uv run --with sanitism sanitism accounts lint`. `uvx sanitism accounts lint` runs in an environment
+of its own, which has no DAPPER. sanitism reaches DAPPER through one module, `sanitism/dapper.py`. A
+command that needs DAPPER and does not find it says which of the two steps is missing.
 
 ## Handles
 
@@ -243,11 +263,19 @@ that exists is replaced only with `--force`, and so is a `--publish` destination
 bytes (one with the same bytes is left as it is).
 
 ```
-sanitism accounts mint   [--out DIR] [--root DIR]
-sanitism accounts lint   [--root DIR]
-sanitism accounts export [--out FILE] [--check] [--root DIR]
+sanitism accounts install [--dapper VERSION] [--no-sync] [--root DIR]
+sanitism accounts mint    [--out DIR] [--root DIR]
+sanitism accounts lint    [--root DIR]
+sanitism accounts export  [--out FILE] [--check] [--root DIR]
 ```
 
+- **`install`** pins DAPPER at `VERSION` (default: the release this sanitism is tested with) in the
+  root `pyproject.toml`: the `accounts` dependency group, with openpyxl, added to `[tool.uv]
+  default-groups`. When `[project].dependencies` already names DAPPER, it changes the release there
+  instead. An entry with other extras (`[lint,locate]`) is rewritten to `[lint]`. It keeps the
+  file's comments and layout, and a second run with the same release changes nothing. Then, unless
+  `--no-sync`, it runs `uv sync` and checks that the project's environment holds that release.
+- The other three run in the project's environment: `uv run --with sanitism sanitism accounts …`.
 - **`mint`** writes each account with its minted ids to `DIR/<area>/<account>.dapper.yaml`
   (default `.sanitism/accounts/`) and the map of handles to ids to `DIR/handles.json`.
 - **`lint`** checks every account and exits 1 on an error:

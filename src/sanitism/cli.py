@@ -152,15 +152,36 @@ def cmd_runs_record(args: argparse.Namespace) -> int:
     return 0
 
 
-def _accounts_call(fn):
+def _accounts_call(fn, root: Path):
     """Run an accounts command, turning a missing DAPPER or a bad account into `error:`."""
     from . import accounts as ac
     from . import dapper as dp
+    from . import install as inst
     from . import runs as rr
 
     try:
         return fn(ac)
-    except (dp.DapperMissing, ac.AccountError, rr.RunError) as e:
+    except dp.DapperMissing as e:
+        pin = inst.find_pin(root)
+        pinned = None if pin is None else (pin.version or "")
+        print(f"  error: {dp.advice(e.detail, pinned)}", file=sys.stderr)
+        return 1
+    except (ac.AccountError, rr.RunError) as e:
+        print(f"  error: {e}", file=sys.stderr)
+        return 1
+
+
+def cmd_accounts_install(args: argparse.Namespace) -> int:
+    from . import dapper as dp
+    from . import install as inst
+
+    root = _root_or_error(args.root)
+    if root is None:
+        return 1
+    try:
+        version = dp.DAPPER_VERSION if args.dapper is None else args.dapper
+        return inst.install(root, version, do_sync=not args.no_sync)
+    except inst.InstallError as e:
         print(f"  error: {e}", file=sys.stderr)
         return 1
 
@@ -180,7 +201,7 @@ def cmd_accounts_mint(args: argparse.Namespace) -> int:
             print(f"    no accounts under {ac.ACCOUNTS}/")
         return 0
 
-    return _accounts_call(run)
+    return _accounts_call(run, root)
 
 
 def cmd_accounts_lint(args: argparse.Namespace) -> int:
@@ -208,7 +229,7 @@ def cmd_accounts_lint(args: argparse.Namespace) -> int:
               f"{errors} error(s), {warnings} warning(s)")
         return 1 if errors else 0
 
-    return _accounts_call(run)
+    return _accounts_call(run, root)
 
 
 def cmd_accounts_export(args: argparse.Namespace) -> int:
@@ -235,7 +256,7 @@ def cmd_accounts_export(args: argparse.Namespace) -> int:
               f"{len(data['files_by_sha256'])} files; DAPPER {data['dapper']})")
         return 0
 
-    return _accounts_call(run)
+    return _accounts_call(run, root)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -345,8 +366,27 @@ def build_parser() -> argparse.ArgumentParser:
     p_record.set_defaults(func=cmd_runs_record)
     p_runs.set_defaults(func=lambda args: (p_runs.print_help(), 0)[1])
 
-    p_acc = sub.add_parser("accounts", help="Mint, lint and export the accounts under accounts/ (needs DAPPER)")
+    p_acc = sub.add_parser("accounts", help="Pin DAPPER in the project; mint, lint and export the accounts under accounts/")
     acc_sub = p_acc.add_subparsers(dest="accounts_command")
+    p_install = acc_sub.add_parser(
+        "install",
+        help="Pin DAPPER at one release in the project's pyproject.toml and install it",
+        description=(
+            "Add the dependency group `accounts`, naming one DAPPER release, to the root "
+            "pyproject.toml, add it to [tool.uv] default-groups, then run `uv sync` and "
+            "check which DAPPER the project's environment holds. Comments and layout are "
+            "kept. Needs no DAPPER itself, so `uvx sanitism accounts install` works; the "
+            "other accounts commands then run in the project's environment: "
+            "`uv run --with sanitism sanitism accounts lint`. " + contract
+        ),
+    )
+    p_install.add_argument("--dapper", metavar="VERSION",
+                           help="A release tag of github.com/broadinstitute/dapper "
+                                "(default: the one this sanitism is tested with)")
+    p_install.add_argument("--no-sync", action="store_true", help="Edit pyproject.toml only; don't run `uv sync`")
+    p_install.add_argument("--root", "-r", default=".", help="Where to start (the root is found by walking up)")
+    p_install.set_defaults(func=cmd_accounts_install)
+
     p_mint = acc_sub.add_parser(
         "mint",
         help="Write each account with its minted ids, and the map of handles to ids",

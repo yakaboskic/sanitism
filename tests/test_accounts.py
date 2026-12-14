@@ -561,30 +561,7 @@ def test_export_is_deterministic_and_check_says_when_it_is_stale(project: Path, 
 
 # ── without DAPPER ───────────────────────────────────────────────────────────
 
-@pytest.fixture
-def no_dapper(monkeypatch):
-    """DAPPER as if it were not installed; the caches are cleared on both sides."""
-    calls = []
-
-    def clear():
-        for fn in (dp.module, dp._identity, dp._linter):
-            fn.cache_clear()
-
-    clear()
-    monkeypatch.setattr(dp, "MODULE", "sanitism_test_no_such_dapper")
-    real = dp.module
-
-    def counting():
-        calls.append(1)
-        return real()
-
-    monkeypatch.setattr(dp, "module", counting)
-    yield calls
-    monkeypatch.undo()
-    clear()
-
-
-def test_without_dapper_accounts_stop_with_the_dependency_line(tmp_path: Path, no_dapper, capsys):
+def test_without_dapper_accounts_say_how_to_install_it(tmp_path: Path, no_dapper, capsys):
     root = make_project(tmp_path)
     # runs record does not need DAPPER, and does not look for it.
     assert record(root, printed_run(tmp_path, "out"), *PUBLISH, "--name", "r1") == 0
@@ -594,7 +571,8 @@ def test_without_dapper_accounts_stop_with_the_dependency_line(tmp_path: Path, n
         assert main(["accounts", *command, "--root", str(root)]) == 1
         err = capsys.readouterr().err
         assert "error: DAPPER is not installed" in err
-        assert dp.DEPENDENCY in err and "pyproject.toml" in err
+        # The project pins no DAPPER: both steps, install and where to run.
+        assert "uvx sanitism accounts install" in err and dp.RUN_HINT in err
     assert no_dapper
     assert not (root / ".sanitism").exists() and not (root / "shared/evidence.json").exists()
 

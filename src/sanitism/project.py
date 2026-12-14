@@ -449,6 +449,14 @@ def update_project(
         if m and m.group(1) != __version__:
             print(f"  note: {WORKFLOW} was written by sanitism v{m.group(1)}: "
                   "`sanitism pages init --force` regenerates it")
+    # DAPPER stays where the project pinned it: another release can mint other ids.
+    from .install import find_pin
+
+    pin = find_pin(root)
+    if pin is not None:
+        release = f"DAPPER {pin.version}" if pin.version else f"DAPPER ({pin.requirement})"
+        print(f"  {release} stays pinned in {pin.where} (update never moves it; "
+              "`sanitism accounts install --dapper <version>` does)")
     if status or dry_run:
         return status
     if not lock:

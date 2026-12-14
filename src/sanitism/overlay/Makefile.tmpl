@@ -1,4 +1,4 @@
-.PHONY: help install check dev site clean
+.PHONY: help install check dev site clean evidence accounts-install
 
 # Where the site will be served from: empty at a domain root, "/<repo>" for a
 # GitHub project site. The Pages workflow passes it.
@@ -8,6 +8,8 @@ BASE ?=
 DOCS_FLAGS ?=
 PRESENT_FLAGS ?=
 UV_RUN ?= uv run
+# The DAPPER release for `make accounts-install` (empty: the one sanitism is tested with).
+DAPPER ?=
 
 help:
 	@echo "Targets:"
@@ -17,6 +19,8 @@ help:
 	@echo "  dev          A deck or post with live reload: make dev TARGET=kickoff:slides"
 	@echo "  site         docs/ and present/ built into site/ (what Pages publishes)"
 	@echo "  clean        Remove the built site/ folders"
+	@echo "  evidence     Lint the accounts under accounts/, then write shared/evidence.json"
+	@echo "  accounts-install  Pin DAPPER in pyproject.toml and install it: make accounts-install DAPPER=0.3.4"
 	@echo ""
 	@echo "Each side also works on its own: cd docs (document-sanity), cd present"
 	@echo "(presentation-sanity). What they share is declared in shared/manifest.yaml."
@@ -51,3 +55,11 @@ site:
 
 clean:
 	rm -rf site docs/site present/site
+
+# Accounts (opt-in): the commands run in this environment, where DAPPER is.
+evidence:
+	$(UV_RUN) --with sanitism sanitism accounts lint
+	$(UV_RUN) --with sanitism sanitism accounts export
+
+accounts-install:
+	$(UV_RUN) --with sanitism sanitism accounts install $(if $(DAPPER),--dapper $(DAPPER))

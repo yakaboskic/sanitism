@@ -61,20 +61,23 @@ GitHub never runs it). It calls `make site`, which builds `docs/` to
 
 ### Accounts, run records and the evidence file
 
-A number in the paper can be traced to the run that made it. Four commands
+A number in the paper can be traced to the run that made it. A few commands
 do the bookkeeping:
 
 ```bash
+uvx sanitism accounts install   # pin DAPPER in pyproject.toml (group `accounts`), uv sync
 sanitism runs record PIPELINE --job JOB --outputs OUTPUTS.json   # after a run: pipelines/PIPELINE/runs/<run>.yaml
-sanitism accounts mint      # minted DAPPER ids, in .sanitism/accounts/
-sanitism accounts lint      # check every account under accounts/
-sanitism accounts export    # shared/evidence.json, which document-sanity reads
+uv run --with sanitism sanitism accounts mint     # minted DAPPER ids, in .sanitism/accounts/
+uv run --with sanitism sanitism accounts lint     # check every account under accounts/
+uv run --with sanitism sanitism accounts export   # shared/evidence.json, which document-sanity reads
 ```
 
 `runs record` does not run the workflow. It reads what the CWL runner printed,
 hashes every file, and says where its bytes are. The `accounts` commands need
-DAPPER, which the project names in its own `pyproject.toml`. The formats and
-every flag are in [docs/accounts-and-evidence.md](docs/accounts-and-evidence.md).
+DAPPER at one release, which `accounts install` pins in the project, so they
+run in the project's environment (`uv run --with sanitism`), not with `uvx`.
+`make evidence` lints and exports. The formats and every flag are in
+[docs/accounts-and-evidence.md](docs/accounts-and-evidence.md).
 
 ### Working on the package
 

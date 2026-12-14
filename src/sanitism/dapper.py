@@ -1,10 +1,10 @@
 """The one place sanitism reaches DAPPER.
 
 DAPPER is installed from a git tag, so it is not a dependency of the
-`sanitism` package: a project that keeps accounts names it in its own
-`pyproject.toml` (`DEPENDENCY` below). Nothing here imports DAPPER until a
-command asks for it, so `init`, `update`, `pages` and `runs record` work
-without it.
+`sanitism` package: a project that keeps accounts pins it in its own
+`pyproject.toml` (`sanitism accounts install` writes `requirement()` there).
+Nothing here imports DAPPER until a command asks for it, so `init`, `update`,
+`pages`, `runs record` and `accounts install` work without it.
 
 DAPPER's distribution is `dapper-model`; its module and command are `dapper`.
 The PyPI package named `dapper` is another project, which is why the
@@ -16,28 +16,69 @@ from __future__ import annotations
 
 import copy
 import importlib
+import re
 import tempfile
 from functools import lru_cache
 from pathlib import Path
 from types import ModuleType
 from typing import Any
 
-DEPENDENCY = "dapper-model[lint,locate] @ git+https://github.com/broadinstitute/dapper@0.3.4"
+# The DAPPER release this sanitism is tested with: what `accounts install` pins by default.
+DAPPER_VERSION = "0.3.4"
+DISTRIBUTION = "dapper-model"
+REPOSITORY = "https://github.com/broadinstitute/dapper"
 MODULE = "dapper"
 PROFILE = "scientific-account"
+RUN_HINT = "uv run --with sanitism sanitism accounts <command>"
+# What DAPPER's value-locator check needs from its `locate` extra. That extra also brings a PDF
+# library sanitism never uses (and whose Pillow pin can move a project's lock), so sanitism names
+# DAPPER with `lint` only and openpyxl on its own.
+OPENPYXL = "openpyxl>=3.1"
+_VERSION_RE = re.compile(r"^[A-Za-z0-9._-]+$")
+
+
+def requirement(version: str) -> str:
+    """The dependency line that pins DAPPER at one release (a tag of its repository)."""
+    if not isinstance(version, str) or not _VERSION_RE.fullmatch(version):
+        raise ValueError(
+            f"{version!r} is not a DAPPER release: give a tag of {REPOSITORY}, such as "
+            f"{DAPPER_VERSION} (letters, digits, '.', '_' and '-' only)")
+    return f"{DISTRIBUTION}[lint] @ git+{REPOSITORY}@{version}"
+
+
+DEPENDENCY = requirement(DAPPER_VERSION)
+
+
+def advice(detail: str, pinned: str | None = None) -> str:
+    """What to do when DAPPER is missing. `pinned` is the release the project's pyproject.toml
+    names ('' when it names DAPPER without one), None when it names none."""
+    if pinned is not None:
+        release = f"DAPPER {pinned}" if pinned else "DAPPER"
+        return (
+            f"{detail}\n"
+            f"  The project pins {release}, but this command is not running in the project's\n"
+            "  environment (or `uv sync` has not been run there). Run the accounts commands in it:\n"
+            f"    {RUN_HINT}"
+        )
+    return (
+        f"{detail}\n"
+        "  1. Pin and install DAPPER in the project (this needs no DAPPER, so uvx works):\n"
+        "       uvx sanitism accounts install\n"
+        "  2. Run the accounts commands in the project's environment:\n"
+        f"       {RUN_HINT}"
+    )
 
 
 class DapperMissing(Exception):
     """DAPPER is needed and is not installed (or is not DAPPER)."""
 
+    def __init__(self, detail: str):
+        self.detail = detail
+        super().__init__(advice(detail))
+
 
 def _missing(detail: str) -> DapperMissing:
-    return DapperMissing(
-        f"{detail}\n"
-        "  DAPPER is needed by `sanitism accounts`. Add it to the project's pyproject.toml:\n"
-        f'    dependencies = ["{DEPENDENCY}"]\n'
-        "  then run `uv sync`."
-    )
+    return DapperMissing(detail)
 
 
 @lru_cache(maxsize=None)
@@ -63,7 +104,7 @@ def version() -> str:
 def _load(name: str) -> ModuleType:
     try:
         return module().load(name)
-    except ImportError as e:   # an extra (lint: linkml, locate: openpyxl) is missing
+    except ImportError as e:   # the `lint` extra (linkml) is missing
         raise _missing(f"DAPPER is installed without what `{name}` needs ({e}).") from e
 
 
@@ -124,6 +165,8 @@ def check_locator(locator: dict, path: Path) -> str | None:
     try:
         return _load("locate_in_data").check(locator, path)
     except ImportError as e:
-        raise _missing(f"DAPPER is installed without its `locate` extra ({e}).") from e
+        raise _missing(
+            f"openpyxl, which DAPPER uses to read value locators in spreadsheets, is not installed "
+            f"({e}); `sanitism accounts install` adds {OPENPYXL} to the project.") from e
     except (ValueError, KeyError, OSError) as e:
         return str(e)

@@ -152,7 +152,10 @@ def load_accounts(root: Path) -> list[Account]:
 def mint_all(accounts: list[Account]) -> None:
     for acc in accounts:
         if not acc.problems and acc.minted is None:
-            acc.minted, acc.ids = dp.mint(acc.doc)
+            try:
+                acc.minted, acc.ids = dp.mint(acc.doc)
+            except ValueError as e:              # DAPPER refuses, e.g. records that refer to each other in a cycle
+                raise AccountError(f"{acc.file}: DAPPER cannot mint ids: {e}") from e
 
 
 def handles(accounts: list[Account]) -> dict[str, str]:
@@ -199,7 +202,7 @@ class Context:
                     for entry in run.entries(side):
                         if entry.get("sha256") == sha:
                             for loc in entry.get("locations") or []:
-                                if isinstance(loc, str) and loc not in out:
+                                if isinstance(loc, str) and loc not in out and not self._escapes(loc):
                                     out.append(loc)
         if out:
             return out
@@ -212,16 +215,50 @@ class Context:
         if path.is_absolute():
             placed = self.places.place(path)
             return [placed] if placed else []
-        rel = Path(*[p for p in path.parts if p != "."]).as_posix()
-        return [self.places.in_repo(rel)]
+        placed = self.places.in_project(self.root / path)       # where the bytes really are
+        return [placed] if placed else []
 
-    def match(self, shas: set[str]) -> rr.Record | None:
-        """The run record whose outputs have these SHA-256 values (all of them; exactly, if one does)."""
-        if not shas:
+    def _escapes(self, location: str) -> bool:
+        """A `repo:` or `local:` location (from a run record) whose real place is outside the project."""
+        return location.startswith(("repo:", "local:")) and self.places.path_of(location) is None
+
+    def escaping(self, record: dict) -> list[str]:
+        """The run-record locations of a file record that point outside the project."""
+        sha = record.get("sha256")
+        found = [loc for run in self.records for side in ("inputs", "outputs") for entry in run.entries(side)
+                 if sha and entry.get("sha256") == sha for loc in entry.get("locations") or []
+                 if isinstance(loc, str) and self._escapes(loc)]
+        return list(dict.fromkeys(found))
+
+    def outside(self, record: dict) -> str | None:
+        """A relative account `location:` whose real place is outside the project, if it is one."""
+        loc = record.get("location")
+        if not isinstance(loc, str) or not loc.strip() or "://" in loc or Path(loc).is_absolute():
             return None
+        return loc if self.places.inside(self.root / loc) is None else None
+
+    def candidates(self, shas: set[str], code_version: str | None = None) -> list[rr.Record]:
+        """The run records that best match outputs with these SHA-256 values, best first; more than
+        one only when nothing tells them apart.
+
+        Outputs listing exactly these values beat outputs listing more; then the record with the
+        activity's own code_version, when it states one; then the newest run name.
+        """
+        if not shas:
+            return []
         found = [r for r in self.records if shas <= r.shas("outputs")]
-        exact = [r for r in found if r.shas("outputs") == shas]
-        return (exact or found or [None])[0]
+        found = [r for r in found if r.shas("outputs") == shas] or found
+        if code_version:
+            found = [r for r in found if r.data.get("code_version") == code_version] or found
+        if not found:
+            return []
+        newest = max(r.run.rpartition("/")[2] for r in found)
+        return sorted((r for r in found if r.run.rpartition("/")[2] == newest), key=lambda r: r.path)
+
+    def match(self, shas: set[str], code_version: str | None = None) -> rr.Record | None:
+        """The run record whose outputs have these SHA-256 values (see `candidates`)."""
+        best = self.candidates(shas, code_version)
+        return best[0] if best else None
 
     def port_of(self, record: rr.Record | None, side: str, sha: str | None) -> str | None:
         if record is None or not sha:
@@ -232,14 +269,33 @@ class Context:
         return None
 
 
-def run_records_of(acc: Account, ctx: Context) -> dict[str, rr.Record | None]:
-    """Each activity that wrote files → the run record it matches."""
+def _written(acc: Account) -> dict[str, set[str]]:
     shas: dict[str, set[str]] = {}
     for file_id, activity, _ in acc.generated():
         sha = acc.get(file_id).get("sha256")
         if sha:
             shas.setdefault(activity, set()).add(sha)
-    return {activity: ctx.match(s) for activity, s in shas.items()}
+    return shas
+
+
+def _code_version(acc: Account, activity: str) -> str | None:
+    value = acc.get(activity).get("code_version")
+    return value if isinstance(value, str) and value else None
+
+
+def run_records_of(acc: Account, ctx: Context) -> dict[str, rr.Record | None]:
+    """Each activity that wrote files → the run record it matches."""
+    return {activity: ctx.match(s, _code_version(acc, activity)) for activity, s in _written(acc).items()}
+
+
+def ambiguous_runs(acc: Account, ctx: Context) -> dict[str, list[rr.Record]]:
+    """Activities that more than one run record matches equally well."""
+    out = {}
+    for activity, s in _written(acc).items():
+        best = ctx.candidates(s, _code_version(acc, activity))
+        if len(best) > 1:
+            out[activity] = best
+    return out
 
 
 def score_names(accounts: list[Account]) -> dict[str, list[str]]:
@@ -281,6 +337,41 @@ def mint(root: Path, out: Path) -> list[tuple[Path, int]]:
         json.dumps(handles(accounts), indent=2, sort_keys=True, ensure_ascii=False) + "\n",
         encoding="utf-8")
     return written
+
+
+MINTED_HEADER = "# Minted from "
+MINTED_BY = "by `sanitism accounts mint`"
+
+
+def stale_minted(out: Path, written: list[Path]) -> list[Path]:
+    """Copies this command minted earlier whose account is gone or renamed (only files that carry
+    its header: `--out` can be any folder)."""
+    keep = {p.resolve() for p in written}
+    stale = []
+    for path in sorted(out.rglob("*.dapper.yaml")) if out.is_dir() else []:
+        if path.resolve() in keep or path.is_symlink() or not path.is_file():
+            continue
+        try:
+            with path.open(encoding="utf-8") as fh:
+                first = fh.readline()
+        except (OSError, UnicodeDecodeError):
+            continue
+        if first.startswith(MINTED_HEADER) and MINTED_BY in first:
+            stale.append(path)
+    return stale
+
+
+def remove_stale(out: Path, written: list[Path]) -> list[Path]:
+    """Remove the stale minted copies, and the folders under `out` that this leaves empty."""
+    stale = stale_minted(out, written)
+    out = out.resolve()
+    for path in stale:
+        path.unlink()
+        folder = path.parent.resolve()
+        while folder != out and folder.is_relative_to(out) and not any(folder.iterdir()):
+            folder.rmdir()
+            folder = folder.parent
+    return stale
 
 
 # ── lint ─────────────────────────────────────────────────────────────────────
@@ -362,13 +453,26 @@ def lint_account(acc: Account, ctx: Context) -> tuple[list[Finding], dict[str, i
                              f"under {rr.PIPELINES}/*/runs/ lists sha256 {sha[:12]}… among its "
                              f"{'outputs' if side == 'wrote' else 'inputs'}"))
 
+    for activity, best in ambiguous_runs(acc, ctx).items():
+        findings.append(Finding(
+            "warning", f"{acc.handle(activity)}: run records {' and '.join(r.path for r in best)} list the "
+                       f"same outputs; export uses {best[0].path}. State the run's code_version, or "
+                       "remove the record that is not this run"))
+
     # Every repo: location exists and has the recorded SHA-256.
     for fid, frec in acc.of_class("File"):
+        loc = ctx.outside(frec)
+        if loc is not None:
+            findings.append(Finding(
+                "error", f"{acc.handle(fid)}: location {loc} is outside the project, so it is no repo: location"))
+        for location in ctx.escaping(frec):
+            findings.append(Finding("error", f"{acc.handle(fid)}: a run record gives {location}, "
+                                             "which points outside the project"))
         for location in ctx.locations(frec):
             if not location.startswith("repo:"):
                 continue
+            path = ctx.places.path_of(location)
             counts["repo"] += 1
-            path = ctx.root / location[len("repo:"):]
             if not path.is_file():
                 findings.append(Finding("error", f"{acc.handle(fid)}: {location} does not exist"))
             elif frec.get("sha256") and ctx.sha256(path) != frec["sha256"]:

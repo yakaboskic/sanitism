@@ -88,7 +88,8 @@ def _load(root: Path) -> tuple[Path, str, tomlkit.TOMLDocument]:
     path = root / PYPROJECT
     if not path.is_file():
         raise InstallError(f"{root} has no {PYPROJECT}: DAPPER is pinned in the project's root {PYPROJECT}")
-    text = path.read_text(encoding="utf-8")
+    with path.open(encoding="utf-8", newline="") as fh:      # line endings as they are
+        text = fh.read()
     try:
         doc = tomlkit.parse(text)
     except TOMLKitError as e:
@@ -221,6 +222,13 @@ def _default_groups(doc: tomlkit.TOMLDocument, groups) -> str | None:
     return f"[tool.uv] default-groups: added {GROUP!r}"
 
 
+def _line_endings(new: str, old: str) -> str:
+    """`new` (all \\n) with the line endings of `old`: tomlkit writes what it adds with \\n."""
+    if "\r\n" not in old:
+        return new
+    return new.replace("\n", "\r\n")
+
+
 def pin(root: Path, version: str) -> Change:
     """Pin DAPPER at `version` in the root pyproject.toml; write only when something changes."""
     try:
@@ -273,10 +281,11 @@ def pin(root: Path, version: str) -> Change:
     if named:
         notes.append(f"[tool.uv.sources] also names {', '.join(named)}; it decides where uv gets DAPPER")
 
-    new = _extend_comment(tomlkit.dumps(doc))
+    new = _line_endings(_extend_comment(tomlkit.dumps(doc).replace("\r\n", "\n")), text)
     changed = new != text
     if changed:
-        path.write_text(new, encoding="utf-8")
+        with path.open("w", encoding="utf-8", newline="") as fh:
+            fh.write(new)
     before, extras = old if old is not None else (None, None)
     return Change(where, before, version, changed, notes, groups_done, extras, added)
 
@@ -294,6 +303,10 @@ def _run(cmd: list[str], cwd: Path) -> subprocess.CompletedProcess:
 def _tail(proc: subprocess.CompletedProcess) -> str:
     text = ((proc.stderr or "") + "\n" + (proc.stdout or "")).strip()
     return "\n".join("    " + line for line in text.splitlines()[-_TAIL:])
+
+
+# A release number (0.3.4, v0.4.0, 1.0.0rc1); anything else given to --dapper is a branch or a commit.
+_RELEASE_RE = re.compile(r"v?\d+(?:\.\d+)+(?:[-.+]?[0-9A-Za-z]+)*")
 
 
 def sync(root: Path, version: str) -> int:
@@ -320,6 +333,9 @@ def sync(root: Path, version: str) -> int:
               file=sys.stderr)
         return 1
     got = lines[-1].strip()
+    if not _RELEASE_RE.fullmatch(version):        # a branch or a commit: no release number to compare
+        print(f"  DAPPER {got} installed (from {version})")
+        return 0
     if got.lstrip("v") != version.lstrip("v"):
         print(f"  error: the project's environment holds DAPPER {got}, not {version}: "
               "is it pinned elsewhere too (see the notes above)?", file=sys.stderr)

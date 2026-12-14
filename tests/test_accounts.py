@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -230,6 +231,142 @@ def test_publish_never_overwrites_other_bytes_without_force(tmp_path: Path, caps
     assert rr.sha256_file(mine) == rr.sha256_file(FIXTURES / "run/picked.csv")
 
 
+def test_publish_through_a_linked_folder_is_refused_even_with_force(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    elsewhere = tmp_path / "elsewhere"
+    (elsewhere / "heights").mkdir(parents=True)
+    theirs = elsewhere / "heights/chart.svg"
+    theirs.write_text("<svg>theirs</svg>\n")
+    (root / "shared").mkdir()
+    (root / "shared/figures").symlink_to(elsewhere)
+    printed = printed_run(tmp_path, "out")
+    for extra in ([], ["--force"]):
+        assert record(root, printed, *PUBLISH, "--name", "r1", *extra) == 1
+        err = capsys.readouterr().err
+        assert f"would write {theirs}, which is outside the project" in err
+    assert theirs.read_text() == "<svg>theirs</svg>\n"
+    assert sorted(p.name for p in elsewhere.rglob("*")) == ["chart.svg", "heights"]
+    assert not (root / "shared/tables").exists()
+    assert not (root / "pipelines/plot-heights/runs").exists()
+
+
+def test_publish_onto_a_symlink_is_refused_even_with_force(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    theirs = tmp_path / "theirs.svg"
+    theirs.write_text("<svg>theirs</svg>\n")
+    (root / "shared/figures/heights").mkdir(parents=True)
+    (root / "shared/figures/heights/chart.svg").symlink_to(theirs)
+    printed = printed_run(tmp_path, "out")
+    for extra in ([], ["--force"]):
+        assert record(root, printed, *PUBLISH, "--name", "r1", *extra) == 1
+        assert "shared/figures/heights/chart.svg is a symlink" in capsys.readouterr().err
+    assert theirs.read_text() == "<svg>theirs</svg>\n"
+    assert not (root / "pipelines/plot-heights/runs").exists()
+
+
+def test_publish_through_an_alias_of_the_root_records_the_real_place(tmp_path: Path):
+    root = make_project(tmp_path)
+    alias = tmp_path / "alias"
+    alias.symlink_to(root)
+    publish = ["--publish", f"tallies={alias}/shared/tables/tallies.tsv",
+               "--publish", "picked=shared/tables/picked.csv",
+               "--publish", f"chart={alias}/shared/figures/heights/chart.svg"]
+    assert record(root, printed_run(tmp_path, "out"), *publish, "--name", "r1") == 0
+    data = load(root / "pipelines/plot-heights/runs/r1.yaml")
+    assert [o["locations"] for o in data["outputs"]] == [
+        ["repo:shared/figures/heights/chart.svg"], ["repo:shared/tables/picked.csv"],
+        ["repo:shared/tables/tallies.tsv"]]
+    assert rr.sha256_file(root / "shared/tables/tallies.tsv") == TALLIES_SHA
+
+
+def test_two_ports_cannot_publish_to_one_path(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    publish = ["--publish", "tallies=shared/tables/out.tsv", "--publish", "picked=./shared/tables/../tables/out.tsv",
+               "--publish", "chart=shared/figures/heights/chart.svg"]
+    printed = printed_run(tmp_path, "out")
+    for extra in ([], ["--force"]):
+        assert record(root, printed, *publish, "--name", "r1", *extra) == 1
+        assert "--publish tallies and --publish picked both write shared/tables/out.tsv" in capsys.readouterr().err
+    assert not (root / "shared").exists()
+    assert record(root, printed, "--publish", "tallies=a.tsv", "--publish", "tallies=b.tsv",
+                  "--publish", "picked=p.csv", "--publish", "chart=c.svg", "--name", "r1") == 1
+    assert "--publish tallies is given twice" in capsys.readouterr().err
+
+
+def test_a_repeat_must_have_its_own_files(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    first = printed_run(tmp_path, "out")
+    same = tmp_path / "same-paths.json"
+    shutil.copyfile(first, same)                         # another file, naming the same outputs
+    for repeat in (first, same):
+        assert record(root, first, *PUBLISH, "--repeat", str(repeat), "--name", "r1") == 1
+        err = capsys.readouterr().err
+        assert "is the recorded run's own file" in err and "separate output folders" in err
+    assert not (root / "pipelines/plot-heights/runs").exists()
+
+
+def test_two_repeats_must_not_be_the_same_files(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    other = printed_run(tmp_path, "out2")
+    assert record(root, printed_run(tmp_path, "out"), *PUBLISH, "--repeat", str(other), "--repeat", str(other),
+                  "--name", "r1") == 1
+    assert f"is another repeat's ({other}) own file" in capsys.readouterr().err
+    assert not (root / "pipelines/plot-heights/runs").exists()
+
+
+def test_a_pipeline_or_workflow_linked_out_of_the_project_is_refused(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    printed = printed_run(tmp_path, "out")
+    pipeline = root / "pipelines/plot-heights"
+    workflow = tmp_path / "workflow.cwl"
+    shutil.move(pipeline / "workflow.cwl", workflow)
+    (pipeline / "workflow.cwl").symlink_to(workflow)
+    assert record(root, printed, *PUBLISH, "--name", "r1") == 1
+    assert "pipelines/plot-heights/workflow.cwl is a link to" in capsys.readouterr().err
+    (pipeline / "workflow.cwl").unlink()
+    shutil.move(workflow, pipeline / "workflow.cwl")
+    shutil.move(pipeline, tmp_path / "plot-heights")
+    pipeline.symlink_to(tmp_path / "plot-heights")
+    assert record(root, printed, *PUBLISH, "--name", "r1") == 1
+    assert "pipelines/plot-heights is a link to" in capsys.readouterr().err
+    assert not (tmp_path / "plot-heights/runs").exists()
+
+
+def test_a_repeat_naming_a_missing_file_is_an_error(tmp_path: Path, capsys):
+    root = make_project(tmp_path)
+    other = printed_run(tmp_path, "out2")
+    (tmp_path / "out2/picked.csv").unlink()
+    assert record(root, printed_run(tmp_path, "out"), *PUBLISH, "--repeat", str(other), "--name", "r1") == 1
+    err = capsys.readouterr().err
+    assert "error: --repeat" in err and "no file at" in err and "Traceback" not in err
+
+
+def test_a_repeat_compares_every_file_of_a_list_output(tmp_path: Path):
+    root = make_project(tmp_path, git_repo=False)
+
+    def run(name: str, last: str) -> Path:
+        folder = tmp_path / name
+        folder.mkdir()
+        (folder / "a.txt").write_text("one\n")
+        (folder / "b.txt").write_text(last)
+        printed = tmp_path / f"{name}.json"
+        printed.write_text(json.dumps({"parts": [
+            {"class": "File", "path": str(folder / "a.txt")}, {"class": "File", "path": str(folder / "b.txt")}]}))
+        return printed
+
+    inside = root / "shared/parts"
+    inside.mkdir(parents=True)
+    first = run("p1", "two\n")
+    for f in ("a.txt", "b.txt"):              # the recorded run wrote into the project
+        shutil.copyfile(tmp_path / "p1" / f, inside / f)
+    first.write_text(json.dumps({"parts": [
+        {"class": "File", "path": str(inside / "a.txt")}, {"class": "File", "path": str(inside / "b.txt")}]}))
+    assert record(root, first, "--repeat", str(run("p2", "two\n")), "--name", "r1") == 0
+    assert load(root / "pipelines/plot-heights/runs/r1.yaml")["reproduced"] == {"runs": 2, "identical": True}
+    assert record(root, first, "--repeat", str(run("p3", "three\n")), "--name", "r2") == 0
+    assert load(root / "pipelines/plot-heights/runs/r2.yaml")["reproduced"] == {"runs": 2, "identical": False}
+
+
 def test_an_input_outside_the_project_is_refused(tmp_path: Path, capsys):
     root = make_project(tmp_path)
     elsewhere = tmp_path / "elsewhere.tsv"
@@ -277,8 +414,13 @@ def test_without_a_runner_version_the_runner_is_asked(tmp_path: Path, capsys):
 
 
 @pytest.mark.skipif(not HAS_GIT, reason="git is the reference for code_version")
-def test_code_version_is_the_git_tree_and_ignores_jobs_and_runs(tmp_path: Path):
-    root = make_project(tmp_path)
+@pytest.mark.parametrize("in_git", [True, False])
+def test_code_version_is_the_git_tree_and_ignores_jobs_and_runs(tmp_path: Path, in_git: bool):
+    root = make_project(tmp_path, git_repo=in_git)
+    if not in_git and git(root, "rev-parse", "--is-inside-work-tree") == "true":
+        pytest.skip("the temporary folder is inside a git repository")
+    if in_git:      # as `sanitism init` writes it; outside git the built-in skip list does this
+        (root / ".gitignore").write_text("__pycache__/\n*.pyc\n.DS_Store\n")
     pipeline = root / "pipelines/plot-heights"
 
     def git_tree() -> str:
@@ -311,6 +453,69 @@ def test_code_version_is_the_git_tree_and_ignores_jobs_and_runs(tmp_path: Path):
     mine = rr.code_version(pipeline)
     assert mine != CODE_VERSION
     assert mine == git_tree()
+
+
+@pytest.mark.skipif(not HAS_GIT, reason="git is the reference for code_version")
+def test_code_version_in_git_leaves_out_what_git_ignores_and_equals_the_committed_tree(tmp_path: Path):
+    root = make_project(tmp_path)
+    pipeline = root / "pipelines/plot-heights"
+    (root / ".gitignore").write_text("*.swp\n.ipynb_checkpoints/\n.venv/\n*.log\n")
+    (pipeline / "scripts/.tally.py.swp").write_bytes(b"swap")
+    (pipeline / "scripts/.ipynb_checkpoints").mkdir()
+    (pipeline / "scripts/.ipynb_checkpoints/n-checkpoint.ipynb").write_text("{}\n")
+    (pipeline / "scripts/.venv/bin").mkdir(parents=True)
+    (pipeline / "scripts/.venv/bin/python").write_text("#!/bin/sh\n")
+    (pipeline / "scripts/run.sh").write_text("#!/bin/sh\n")
+    (pipeline / "scripts/run.sh").chmod(0o755)
+    (pipeline / "scripts/link.py").symlink_to("tally.py")
+    (pipeline / "tools/keep.log").write_text("tracked although *.log is ignored\n")
+    (pipeline / "jobs/other.yml").write_text("seed: 1\n")
+    git(root, "add", "-A")
+    git(root, "add", "-f", "pipelines/plot-heights/tools/keep.log")
+    assert "pipelines/plot-heights/scripts/.venv/bin/python" not in git(root, "ls-files")
+    # The tree git writes for workflow.cwl, tools/ and scripts/ alone, from a separate index.
+    index = tmp_path / "index"
+    env = {**os.environ, "GIT_INDEX_FILE": str(index)}
+    parts = [f"pipelines/plot-heights/{p}" for p in ("workflow.cwl", "tools", "scripts")]
+    subprocess.run(["git", "add", "--", *parts], cwd=root, env=env, check=True)
+    subprocess.run(["git", "add", "-f", "--", "pipelines/plot-heights/tools/keep.log"], cwd=root, env=env, check=True)
+    committed = subprocess.run(["git", "write-tree", "--prefix=pipelines/plot-heights/"], cwd=root, env=env,
+                               capture_output=True, text=True, check=True).stdout.strip()
+    assert rr.code_version(pipeline) == committed
+    assert committed != CODE_VERSION                      # the script, the link and keep.log are in it
+
+
+def test_a_git_failure_is_an_error_not_a_location(tmp_path: Path, monkeypatch, capsys):
+    root = make_project(tmp_path, git_repo=False)
+    places = rr.Places(root)
+    places._git = True
+    failed = subprocess.CompletedProcess([], 128, stdout="", stderr="fatal: index file corrupt")
+    monkeypatch.setattr(rr.subprocess, "run", lambda *a, **k: failed)
+    with pytest.raises(rr.RunError, match="index file corrupt"):
+        places.in_repo("shared/x.tsv")
+    with pytest.raises(rr.RunError, match="index file corrupt"):
+        rr.git_ignored(root, ["scripts/a.py"])
+    with pytest.raises(rr.RunError, match="index file corrupt"):
+        rr.git_work_tree(root)
+    # Through the command: an error line, no record.
+    assert record(root, printed_run(tmp_path, "out"), *PUBLISH, "--name", "r1") == 1
+    assert "error:" in capsys.readouterr().err
+    assert not (root / "pipelines/plot-heights/runs").exists()
+
+
+def test_the_runner_version_is_the_last_version_printed(monkeypatch):
+    # cwltool prints its own path first, which can hold a dotted number of its own.
+    printed = subprocess.CompletedProcess([], 0, stdout="/opt/py-3.11.4/bin/cwltool 3.1.20240508115724\n", stderr="")
+    monkeypatch.setattr(rr.shutil, "which", lambda name: "/opt/py-3.11.4/bin/cwltool")
+    monkeypatch.setattr(rr.subprocess, "run", lambda *a, **k: printed)
+    assert rr.runner_version("cwltool") == "3.1.20240508115724"
+    assert rr.version_token("toil-cwl-runner 9.6.0") == "9.6.0"
+    assert rr.version_token("tool (version 2.0.1)") == "2.0.1"
+    assert rr.version_token("no version here") is None
+    # A warning on stderr does not win over the version on stdout.
+    printed = subprocess.CompletedProcess(
+        [], 0, stdout="9.6.0\n", stderr="NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently LibreSSL\n")
+    assert rr.runner_version("cwltool") == "9.6.0"
 
 
 def test_cwl_graph_reads_map_and_list_forms():
@@ -389,6 +594,48 @@ def test_mint_refuses_a_record_without_a_draft_id(project: Path, capsys):
     assert "draft ids" in capsys.readouterr().err
 
 
+def test_mint_removes_the_copy_of_a_renamed_account_and_nothing_else(project: Path, capsys):
+    out = project / ".sanitism/accounts"
+    assert main(["accounts", "mint", "--root", str(project)]) == 0
+    mine = out / "notes/keep.dapper.yaml"
+    mine.parent.mkdir()
+    mine.write_text("# Someone else's file.\n")
+    (project / "accounts/plants").mkdir()
+    (project / ACCOUNT).rename(project / "accounts/plants/heights.yaml")
+    capsys.readouterr()
+    assert main(["accounts", "mint", "--root", str(project)]) == 0
+    assert f"removed .sanitism/accounts/{H}.dapper.yaml (its account is gone)" in capsys.readouterr().out
+    assert not (out / f"{H}.dapper.yaml").exists() and not (out / "growth").exists()
+    assert (out / "plants/heights.dapper.yaml").is_file()
+    assert mine.read_text() == "# Someone else's file.\n"
+
+
+def test_a_reference_cycle_is_an_error_not_a_traceback(project: Path, capsys):
+    edit_account(project, "statement: Some plants reach the cutoff height of 30 cm.",
+                 "statement: Some plants reach the cutoff height, unlike urn:draft:prop-short.")
+    edit_account(project, "statement: Most plants stay below half the cutoff height.",
+                 "statement: Most plants stay below half the cutoff, unlike urn:draft:prop-tall.")
+    for command in ("mint", "lint", "export"):
+        assert main(["accounts", command, "--root", str(project)]) == 1
+        err = capsys.readouterr().err
+        assert f"error: {ACCOUNT}: DAPPER cannot mint ids: cycle in hashable references" in err
+
+
+def test_a_default_output_led_out_of_the_project_is_refused(project: Path, tmp_path: Path, capsys):
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (project / ".sanitism").symlink_to(elsewhere)
+    assert main(["accounts", "mint", "--root", str(project)]) == 1
+    assert f".sanitism/accounts leads to {elsewhere}/accounts, outside the project" in capsys.readouterr().err
+    (project / "shared/evidence.json").symlink_to(elsewhere / "evidence.json")
+    assert main(["accounts", "export", "--root", str(project)]) == 1
+    assert "shared/evidence.json leads to" in capsys.readouterr().err
+    assert list(elsewhere.iterdir()) == []
+    # A given --out is used as given.
+    assert main(["accounts", "export", "--root", str(project), "--out", str(elsewhere / "e.json")]) == 0
+    assert str(elsewhere / "e.json") in capsys.readouterr().out
+
+
 def test_collections_are_not_read(project: Path, capsys):
     (project / "accounts/collections").mkdir()
     (project / "accounts/collections/paper.yaml").write_text("account_collections: [{id: x}]\n")
@@ -457,6 +704,68 @@ def test_lint_reads_run_records_only_for_runs(project: Path, capsys):
         "was_generated_by_edges:"))
     assert main(["accounts", "lint", "--root", str(project)]) == 0
     assert "declares no inputs" not in capsys.readouterr().out
+
+
+def test_a_location_outside_the_project_is_never_a_repo_location(project: Path, capsys):
+    edit_account(project, "location: pipelines/plot-heights/workflow.cwl", "location: ../workflow.cwl")
+    assert main(["accounts", "lint", "--root", str(project)]) == 1
+    assert f"error: {H}#file-workflow: location ../workflow.cwl is outside the project" in capsys.readouterr().out
+    assert main(["accounts", "export", "--root", str(project)]) == 0
+    data = json.loads((project / "shared/evidence.json").read_text())
+    assert "../workflow.cwl" not in json.dumps(data)
+    assert "locations" not in data["objects"][f"{H}#file-workflow"]
+
+
+def test_a_location_through_a_link_out_of_the_project_is_not_repo(project: Path, tmp_path: Path, capsys):
+    (tmp_path / "w").mkdir()
+    shutil.copyfile(project / "pipelines/plot-heights/workflow.cwl", tmp_path / "w/workflow.cwl")
+    (project / "outside").symlink_to(tmp_path / "w")
+    edit_account(project, "location: pipelines/plot-heights/workflow.cwl", "location: outside/workflow.cwl")
+    assert main(["accounts", "lint", "--root", str(project)]) == 1
+    assert "location outside/workflow.cwl is outside the project" in capsys.readouterr().out
+
+
+def test_a_run_record_location_outside_the_project_is_an_error(project: Path, capsys):
+    text = (project / RECORD).read_text()
+    (project / RECORD).write_text(text.replace("repo:shared/tables/tallies.tsv", "repo:../tallies.tsv"))
+    assert main(["accounts", "lint", "--root", str(project)]) == 1
+    out = capsys.readouterr().out
+    assert f"error: {H}#file-tallies: a run record gives repo:../tallies.tsv, which points outside" in out
+    assert main(["accounts", "export", "--root", str(project)]) == 0
+    assert "../tallies.tsv" not in (project / "shared/evidence.json").read_text()
+
+
+def _second_record(project: Path, tmp_path: Path, name: str, *, pipeline: str = "plot-heights") -> None:
+    assert record(project, printed_run(tmp_path, f"out-{pipeline}-{name}"), *PUBLISH, "--name", name,
+                  pipeline=pipeline, job=f"pipelines/{pipeline}/jobs/small.yml") == 0
+
+
+def test_two_records_with_the_same_outputs_pick_by_code_version_then_newest(project: Path, tmp_path: Path, capsys):
+    # A later run with other code wrote the same bytes.
+    (project / "pipelines/plot-heights/scripts/extra.py").write_text("pass\n")
+    _second_record(project, tmp_path, "2026-12-15-a")
+    assert main(["accounts", "export", "--root", str(project)]) == 0
+    run = json.loads((project / "shared/evidence.json").read_text())["objects"][f"{H}#run"]
+    assert run["record"] == RECORD                          # the account's code_version is the first run's
+    # Without a code_version, the newest run.
+    edit_account(project, "  code_version: 200ca3c5ecc6c02232dae9231161091ca01e892e\n  container_image",
+                 "  container_image")
+    assert main(["accounts", "export", "--root", str(project)]) == 0
+    run = json.loads((project / "shared/evidence.json").read_text())["objects"][f"{H}#run"]
+    assert run["record"] == "pipelines/plot-heights/runs/2026-12-15-a.yaml"
+    capsys.readouterr()
+    assert main(["accounts", "lint", "--root", str(project)]) == 0
+    assert "list the same outputs" not in capsys.readouterr().out
+
+
+def test_lint_warns_when_two_records_cannot_be_told_apart(project: Path, tmp_path: Path, capsys):
+    shutil.copytree(project / "pipelines/plot-heights", project / "pipelines/plot-copy",
+                    ignore=shutil.ignore_patterns("runs"))
+    _second_record(project, tmp_path, "2026-12-14-a", pipeline="plot-copy")
+    assert main(["accounts", "lint", "--root", str(project)]) == 0
+    out = capsys.readouterr().out
+    assert (f"warning: {H}#run: run records pipelines/plot-copy/runs/2026-12-14-a.yaml and {RECORD} "
+            "list the same outputs") in out
 
 
 def test_a_broken_roots_file_is_an_error_not_a_traceback(project: Path, capsys):

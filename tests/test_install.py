@@ -191,6 +191,24 @@ def test_a_pin_from_the_first_release_is_brought_up_to_date(tmp_path: Path, caps
     assert "nothing to change" in capsys.readouterr().out
 
 
+def test_a_crlf_pin_from_the_first_release_keeps_its_line_endings(tmp_path: Path, capsys):
+    old_comment = "".join(f"# {line}\n" for line in inst.COMMENT[:3])
+    old_req = f"dapper-model[lint,locate] @ git+https://github.com/broadinstitute/dapper@{dp.DAPPER_VERSION}"
+    text = PYPROJECT.replace(
+        'charts = ["matplotlib>=3.8"]\n',
+        f'charts = ["matplotlib>=3.8"]\n\n{old_comment}accounts = ["{old_req}"]\n').replace(
+        'default-groups = ["charts"]', 'default-groups = ["charts", "accounts"]')
+    root = make_root(tmp_path)
+    (root / "pyproject.toml").write_bytes(text.replace("\n", "\r\n").encode())
+    assert install(root, "--no-sync") == 0
+    written = (root / "pyproject.toml").read_bytes().decode()
+    assert written.count("\n") == written.count("\r\n")
+    after = written.replace("\r\n", "\n")
+    assert f"\n{COMMENT_BLOCK}{GROUP_LINES}" in after and after.count(inst.COMMENT[3]) == 1
+    assert install(root, "--no-sync") == 0
+    assert (root / "pyproject.toml").read_bytes().decode() == written
+
+
 def test_an_openpyxl_the_author_pinned_is_kept(tmp_path: Path, capsys):
     text = PYPROJECT.replace(
         'charts = ["matplotlib>=3.8"]\n',
@@ -226,6 +244,34 @@ def test_a_missing_openpyxl_is_named(monkeypatch, tmp_path: Path):
     with pytest.raises(dp.DapperMissing) as caught:
         dp.check_locator({"cell": "B2", "sheet": "S"}, tmp_path / "x.xlsx")
     assert "openpyxl" in caught.value.detail and "locate" not in caught.value.detail
+
+
+def test_a_crlf_file_keeps_its_line_endings(tmp_path: Path):
+    text = PYPROJECT.replace("\n", "\r\n")
+    root = make_root(tmp_path)
+    (root / "pyproject.toml").write_bytes(text.encode())
+    assert install(root, "--no-sync") == 0
+    written = (root / "pyproject.toml").read_bytes().decode()
+    assert written.count("\n") == written.count("\r\n")                  # no bare \n anywhere
+    assert written.replace("\r\n", "\n").startswith(PYPROJECT.split("[tool.uv]")[0].rstrip("\n"))
+    assert doc(root)["dependency-groups"]["accounts"] == [REQ, dp.OPENPYXL]
+    before = (root / "pyproject.toml").read_bytes()
+    assert install(root, "--no-sync") == 0
+    assert (root / "pyproject.toml").read_bytes() == before                    # nothing to change
+
+
+@pytest.mark.parametrize("text", [
+    PYPROJECT.rstrip("\n"),
+    '[project]\nname = "x"\nversion = "0"\ndependencies = ["rich"]',
+])
+def test_a_file_without_a_final_newline(tmp_path: Path, text: str):
+    root = make_root(tmp_path, text)
+    assert install(root, "--no-sync") == 0
+    data = doc(root)
+    assert data["dependency-groups"]["accounts"] == [REQ, dp.OPENPYXL]
+    pin = inst.find_pin(root)
+    assert (pin.where, pin.version) == ("[dependency-groups] accounts", dp.DAPPER_VERSION)
+    assert "\r" not in (root / "pyproject.toml").read_bytes().decode()
 
 
 @pytest.mark.parametrize("bad", ["", "0.3 4", "0.3.4;rm", "../main", "0.3.4\n", "v1/2"])
@@ -324,6 +370,17 @@ def test_another_release_installed_is_an_error(tmp_path: Path, uv: FakeUv, capsy
     assert f"holds DAPPER 0.3.3, not {dp.DAPPER_VERSION}" in capsys.readouterr().err
 
 
+def test_a_branch_or_commit_is_installed_without_the_release_check(tmp_path: Path, uv: FakeUv, capsys):
+    for ref in ("main", "df09e6b4ea35"):
+        assert install(make_root(tmp_path / ref), "--dapper", ref) == 0
+        captured = capsys.readouterr()
+        assert f"DAPPER {dp.DAPPER_VERSION} installed (from {ref})" in captured.out
+        assert "pinned elsewhere" not in captured.err
+    # A release-like version still has to be the one installed.
+    assert install(make_root(tmp_path / "rc"), "--dapper", "v0.4.0rc1") == 1
+    assert f"holds DAPPER {dp.DAPPER_VERSION}, not v0.4.0rc1" in capsys.readouterr().err
+
+
 def test_an_environment_that_cannot_import_dapper_is_an_error(tmp_path: Path, uv: FakeUv, capsys):
     uv.check_code, uv.printed = 1, ""
     assert install(make_root(tmp_path)) == 1
@@ -369,6 +426,38 @@ def test_update_reports_the_pin_and_leaves_it(tmp_path: Path, capfd):
     assert "DAPPER 0.3.5 stays pinned in [dependency-groups] accounts" in out
     assert "sanitism accounts install --dapper <version>" in out
     assert doc(root)["dependency-groups"]["accounts"] == pinned
+
+
+@pytest.mark.parametrize("before, after", [
+    ("# an earlier release\n.venv/\n", "# an earlier release\n.venv/\n.sanitism/\n"),
+    ("# an earlier release\r\n.venv/", "# an earlier release\r\n.venv/\r\n.sanitism/\r\n"),
+    (None, ".sanitism/\n"),
+])
+def test_update_ignores_the_minted_copies_in_an_older_project(tmp_path: Path, capfd, before, after):
+    root = tmp_path / "made"
+    assert main(["init", str(root), "--yes", "--no-skills", "--title", "Orchard"]) == 0
+    path = root / ".gitignore"
+    if before is None:
+        path.unlink()
+    else:
+        path.write_bytes(before.encode())
+    capfd.readouterr()
+    assert main(["update", "--root", str(root), "--no-lock", "--dry-run"]) == 0
+    assert "would add .sanitism/" in capfd.readouterr().out
+    assert main(["update", "--root", str(root), "--no-lock"]) == 0
+    assert ".gitignore: added .sanitism/" in capfd.readouterr().out
+    assert path.read_bytes().decode() == after
+    assert main(["update", "--root", str(root), "--no-lock"]) == 0
+    assert ".gitignore" not in capfd.readouterr().out
+    assert path.read_bytes().decode() == after
+
+
+def test_update_leaves_a_gitignore_that_has_it(tmp_path: Path, capfd):
+    root = tmp_path / "made"
+    assert main(["init", str(root), "--yes", "--no-skills", "--title", "Orchard"]) == 0
+    (root / ".gitignore").write_text("/.sanitism\n")
+    assert main(["update", "--root", str(root), "--no-lock"]) == 0
+    assert (root / ".gitignore").read_text() == "/.sanitism\n"
 
 
 def test_init_leaves_accounts_opt_in_and_the_makefile_offers_them():

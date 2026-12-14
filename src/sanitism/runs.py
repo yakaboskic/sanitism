@@ -27,7 +27,7 @@ PIPELINES = "pipelines"
 ROOTS_FILE = f"{PIPELINES}/roots.yaml"
 WORKFLOW_FILE = "workflow.cwl"
 CODE_PARTS = (WORKFLOW_FILE, "tools", "scripts")
-# Never part of a commit, so never part of code_version.
+# Left out of code_version outside a git work tree (inside one, git's ignore rules decide).
 JUNK_DIRS = {"__pycache__", ".git"}
 JUNK_FILES = {".DS_Store"}
 JUNK_SUFFIXES = (".pyc",)
@@ -79,40 +79,99 @@ def _git_tree(entries: list[tuple[str, bytes, bytes]]) -> bytes | None:
     return hashlib.sha1(b"tree %d\0" % len(body) + body).digest()
 
 
-def _tree_of(folder: Path) -> bytes | None:
+def _tree_of(folder: Path, skip) -> bytes | None:
     entries = []
     for child in folder.iterdir():
-        if _junk(child):
+        if skip(child):
             continue
-        entry = _entry(child)
+        entry = _entry(child, skip)
         if entry:
             entries.append(entry)
     return _git_tree(entries)
 
 
-def _entry(path: Path) -> tuple[bytes, bytes, bytes] | None:
+def _entry(path: Path, skip) -> tuple[bytes, bytes, bytes] | None:
     name = path.name.encode()
     if path.is_symlink():
         return b"120000", name, _git_blob(path)
     if path.is_dir():
-        sha = _tree_of(path)
+        sha = _tree_of(path, skip)
         return (b"40000", name, sha) if sha else None
     mode = b"100755" if path.stat().st_mode & 0o100 else b"100644"   # git keeps the owner's x bit
     return mode, name, _git_blob(path)
 
 
+def _files_under(pipeline: Path) -> list[Path]:
+    """Every file and symlink of workflow.cwl, tools/ and scripts/ (never inside .git)."""
+    out = []
+    for part in CODE_PARTS:
+        path = pipeline / part
+        if path.is_symlink() or path.is_file():
+            out.append(path)
+        elif path.is_dir():
+            for dirpath, dirnames, filenames in os.walk(path):
+                dirnames[:] = [d for d in dirnames if d != ".git"]
+                base = Path(dirpath)
+                out += [base / n for n in filenames]
+                out += [base / d for d in dirnames if (base / d).is_symlink()]
+    return out
+
+
+def _git_env() -> dict[str, str]:
+    return {**os.environ, "LC_ALL": "C"}          # git's messages untranslated, so they can be read
+
+
+def git_work_tree(folder: Path) -> bool:
+    """True inside a git work tree, False outside one (or without git); a git failure is an error."""
+    try:
+        proc = subprocess.run(["git", "rev-parse", "--is-inside-work-tree"],
+                              cwd=folder, capture_output=True, text=True, check=False, env=_git_env())
+    except OSError:
+        return False
+    if proc.returncode == 0:
+        return proc.stdout.strip() == "true"
+    if "not a git repository" in proc.stderr:
+        return False
+    raise RunError(f"git cannot read the repository at {folder}: {proc.stderr.strip()}")
+
+
+def git_ignored(folder: Path, rels: list[str]) -> set[str]:
+    """Which of `rels` (relative to `folder`) git ignores, in one `git check-ignore --stdin` call."""
+    if not rels:
+        return set()
+    proc = subprocess.run(["git", "check-ignore", "--stdin", "-z"], cwd=folder, env=_git_env(),
+                          input="\0".join(rels) + "\0", capture_output=True, text=True, check=False)
+    if proc.returncode not in (0, 1):    # 0: some are ignored, 1: none is; anything else is git failing
+        raise RunError(f"`git check-ignore` failed in {folder}: {proc.stderr.strip()}")
+    return {r for r in proc.stdout.split("\0") if r}
+
+
 def code_version(pipeline: Path) -> str:
     """The git tree id of `workflow.cwl`, `tools/` and `scripts/` as they are on disk.
 
-    Computed without git, so it is the same committed or not. `jobs/` and
-    `runs/` are not part of it, nor are files git never commits here
-    (`__pycache__/`, `*.pyc`, `.DS_Store`).
+    Computed from the files, so it is the same committed or not. `jobs/` and
+    `runs/` are not part of it. Inside a git work tree, what git ignores is left
+    out, so it is the id `git write-tree` gives for those paths once committed;
+    outside one, `__pycache__/`, `*.pyc` and `.DS_Store` are.
     """
+    pipeline = pipeline.resolve()
+    if git_work_tree(pipeline):
+        files = _files_under(pipeline)
+        ignored = git_ignored(pipeline, [f.relative_to(pipeline).as_posix() for f in files])
+
+        def skip(path: Path) -> bool:
+            if path.name == ".git":
+                return True
+            if path.is_dir() and not path.is_symlink():
+                return False                    # an empty or all-ignored folder drops out by itself
+            return path.relative_to(pipeline).as_posix() in ignored
+    else:
+        skip = _junk
     entries = []
     for part in CODE_PARTS:
         path = pipeline / part
-        if path.exists() or path.is_symlink():
-            entry = _entry(path)
+        if (path.exists() or path.is_symlink()) and not skip(path):
+            entry = _entry(path, skip)
             if entry:
                 entries.append(entry)
     tree = _git_tree(entries)
@@ -135,14 +194,7 @@ class Places:
 
     def in_git(self) -> bool:
         if self._git is None:
-            try:
-                proc = subprocess.run(
-                    ["git", "rev-parse", "--is-inside-work-tree"],
-                    cwd=self.root, capture_output=True, text=True, check=False,
-                )
-                self._git = proc.returncode == 0 and proc.stdout.strip() == "true"
-            except OSError:
-                self._git = False
+            self._git = git_work_tree(self.root)
         return self._git
 
     def ignored(self, rel: str) -> bool:
@@ -151,14 +203,26 @@ class Places:
         if rel not in self._ignored:
             proc = subprocess.run(
                 ["git", "check-ignore", "-q", "--", rel],
-                cwd=self.root, capture_output=True, check=False,
+                cwd=self.root, capture_output=True, text=True, check=False, env=_git_env(),
             )
+            if proc.returncode not in (0, 1):     # 0: ignored, 1: not; anything else is git failing
+                raise RunError(f"`git check-ignore {rel}` failed: {proc.stderr.strip()}")
             self._ignored[rel] = proc.returncode == 0
         return self._ignored[rel]
 
+    def inside(self, path: Path) -> str | None:
+        """`path` relative to the root, where its bytes really are; None when that is outside."""
+        real = path.resolve()
+        return real.relative_to(self.root).as_posix() if real.is_relative_to(self.root) else None
+
     def in_repo(self, rel: str) -> str:
-        """`repo:` or `local:` for a path relative to the root."""
+        """`repo:` or `local:` for a path relative to the root (already checked to be inside)."""
         return f"{'local' if self.ignored(rel) else 'repo'}:{rel}"
+
+    def in_project(self, path: Path) -> str | None:
+        """`repo:` or `local:` for a path whose real place is inside the root, else None."""
+        rel = self.inside(path)
+        return None if rel is None else self.in_repo(rel)
 
     def mounts(self) -> dict[str, Path]:
         out = {}
@@ -183,9 +247,13 @@ class Places:
         if not rel:
             return None
         if scheme in ("repo", "local"):
-            return self.root / rel
+            path = self.root / rel
+            return path if self.inside(path) is not None else None
         mount = self.mounts().get(scheme)
-        return mount / rel if mount else None
+        if not mount:
+            return None
+        path = mount / rel
+        return path if path.resolve().is_relative_to(mount) else None
 
 
 def root_variable(name: str) -> str:
@@ -314,10 +382,20 @@ def runner_version(runner: str) -> str:
         proc = subprocess.run([exe, "--version"], capture_output=True, text=True, timeout=60)
     except (OSError, subprocess.TimeoutExpired) as e:
         raise RunError(f"`{runner} --version` failed ({e}): give --runner-version") from e
-    m = re.search(r"\d+(?:\.\d+)+\S*", proc.stdout + " " + proc.stderr)
-    if not m:
+    found = version_token(proc.stdout) or version_token(proc.stderr)    # stderr can hold warnings
+    if found is None:
         raise RunError(f"`{runner} --version` printed no version: give --runner-version")
-    return m.group(0)
+    return found
+
+
+def version_token(text: str) -> str | None:
+    """The last whitespace-separated token that looks like a version (`cwltool --version` prints
+    its own path, which can hold another, first)."""
+    for token in reversed(text.split()):
+        token = token.strip("()[],;:'\"")
+        if re.fullmatch(r"v?\d+(?:\.\d+)+[0-9A-Za-z.+_-]*", token):
+            return token
+    return None
 
 
 def free_name(runs: Path, today: _dt.date | None = None) -> str:
@@ -335,6 +413,10 @@ def pipeline_dir(root: Path, pipeline: str) -> tuple[str, Path]:
         raise RunError(f"no pipeline {pipeline!r}: expected a folder {PIPELINES}/<name>/ under {root}")
     if not (path / WORKFLOW_FILE).is_file():
         raise RunError(f"{PIPELINES}/{name}/ has no {WORKFLOW_FILE}")
+    for part in (path, path / WORKFLOW_FILE):
+        if not part.resolve().is_relative_to(root.resolve()):
+            raise RunError(f"{part.relative_to(root).as_posix()} is a link to {part.resolve()}, "
+                           "outside the project")
     return name, path
 
 
@@ -344,6 +426,26 @@ def _resolve_job(root: Path, job: Path) -> Path:
     if job.is_file():               # relative to where the command runs
         return job.resolve()
     return root / job               # relative to the project root
+
+
+def publish_target(root: Path, dest: str, port: str) -> tuple[Path, str]:
+    """Where `--publish PORT=PATH` really writes, and that place's path from the (resolved) root.
+
+    The folder is resolved through any symlink; the file itself must not be one. The real place
+    must be inside the project, so a symlink or an alias of the root cannot carry the copy out of
+    it, and the location recorded is the real one.
+    """
+    path = Path(dest)
+    path = path if path.is_absolute() else root / path
+    if path.name in ("", ".", ".."):
+        raise RunError(f"--publish {port}: {dest} does not name a file")
+    if path.is_symlink():
+        raise RunError(f"--publish {port}: {dest} is a symlink (to {os.readlink(path)}); "
+                       "publish to a real file in the project")
+    real = path.parent.resolve() / path.name
+    if not real.is_relative_to(root):
+        raise RunError(f"--publish {port}: {dest} would write {real}, which is outside the project")
+    return real, real.relative_to(root).as_posix()
 
 
 def build_record(root: Path, a: RunArgs, *, today: _dt.date | None = None) -> tuple[Path, dict, list[tuple[Path, Path]]]:
@@ -412,7 +514,8 @@ def build_record(root: Path, a: RunArgs, *, today: _dt.date | None = None) -> tu
     printed = _printed_outputs(a.outputs)
     if not printed:
         raise RunError(f"{a.outputs}: the run printed no outputs")
-    publish: dict[str, str] = {}
+    publish: dict[str, tuple[Path, str]] = {}       # port → (real destination, its path from the root)
+    taken: dict[Path, str] = {}
     for item in a.publish:
         port, sep, dest = item.partition("=")
         if not sep or not port or not dest:
@@ -420,9 +523,15 @@ def build_record(root: Path, a: RunArgs, *, today: _dt.date | None = None) -> tu
         if port not in printed:
             raise RunError(f"--publish {port}: the run has no output {port!r} "
                            f"(it has {', '.join(sorted(printed))})")
+        if port in publish:
+            raise RunError(f"--publish {port} is given twice")
         if len(printed[port]) != 1:
             raise RunError(f"--publish {port}: the output is a list of files; publish one at a time is not supported")
-        publish[port] = dest
+        real, rel = publish_target(root, dest, port)
+        if real in taken:
+            raise RunError(f"--publish {taken[real]} and --publish {port} both write {rel}")
+        taken[real] = port
+        publish[port] = (real, rel)
 
     copies: list[tuple[Path, Path]] = []
     outputs: list[dict] = []
@@ -434,12 +543,7 @@ def build_record(root: Path, a: RunArgs, *, today: _dt.date | None = None) -> tu
             if where:
                 locations.append(where)
             if port in publish:
-                dest = Path(publish[port])
-                dest = dest if dest.is_absolute() else root / dest
-                dest_abs = Path(os.path.abspath(dest))
-                if not dest_abs.is_relative_to(root) and not dest.resolve().is_relative_to(root):
-                    raise RunError(f"--publish {port}: {publish[port]} is not in the project")
-                rel = os.path.relpath(dest_abs, root).replace(os.sep, "/")
+                dest_abs, rel = publish[port]
                 loc = places.in_repo(rel)
                 if loc not in locations:
                     locations.append(loc)
@@ -467,9 +571,22 @@ def build_record(root: Path, a: RunArgs, *, today: _dt.date | None = None) -> tu
     reproduced = None
     if a.repeat:
         mine = {e["port"]: sorted(x["sha256"] for x in outputs if x["port"] == e["port"]) for e in outputs}
+        recorded = {f.resolve(): "the recorded run's" for fs in printed.values() for f in fs}
         identical = True
         for other in a.repeat:
-            got = {p: sorted(sha256_file(f) for f in fs) for p, fs in _printed_outputs(other).items()}
+            got = {}
+            theirs = _printed_outputs(other)
+            for port, files in theirs.items():
+                for f in files:
+                    if f.resolve() in recorded:
+                        raise RunError(
+                            f"--repeat {other}: output {port!r} is {recorded[f.resolve()]} own file ({f}); "
+                            "the runs must have separate output folders")
+                    if not f.is_file():
+                        raise RunError(f"--repeat {other}: output {port!r}: no file at {f}")
+                got[port] = sorted(sha256_file(f) for f in files)
+            recorded.update({f.resolve(): f"another repeat's ({other})"
+                             for files in theirs.values() for f in files})
             identical = identical and got == mine
         reproduced = {"runs": 1 + len(a.repeat), "identical": identical}
 

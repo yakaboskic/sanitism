@@ -186,17 +186,32 @@ def cmd_accounts_install(args: argparse.Namespace) -> int:
         return 1
 
 
+def _default_out(root: Path, rel: str) -> Path | None:
+    """A default output path, refused (None, with an error) when a symlink would take it out of
+    the project; an `--out` that is given is used as given, and printed where it really is."""
+    real = (root / rel).resolve()
+    if real.is_relative_to(root.resolve()):
+        return real
+    print(f"  error: {rel} leads to {real}, outside the project; give --out to write there",
+          file=sys.stderr)
+    return None
+
+
 def cmd_accounts_mint(args: argparse.Namespace) -> int:
     root = _root_or_error(args.root)
     if root is None:
         return 1
-    out = Path(args.out).resolve() if args.out else root / ".sanitism" / "accounts"
+    out = Path(args.out).resolve() if args.out else _default_out(root, ".sanitism/accounts")
+    if out is None:
+        return 1
 
     def run(ac) -> int:
         written = ac.mint(root, out)
         for path, count in written:
             print(f"  → {_shown(path, root)}  ({count} ids)")
         print(f"  → {_shown(out / 'handles.json', root)}")
+        for path in ac.remove_stale(out, [p for p, _ in written]):
+            print(f"  removed {_shown(path, root)} (its account is gone)")
         if not written:
             print(f"    no accounts under {ac.ACCOUNTS}/")
         return 0
@@ -236,7 +251,9 @@ def cmd_accounts_export(args: argparse.Namespace) -> int:
     root = _root_or_error(args.root)
     if root is None:
         return 1
-    out = Path(args.out).resolve() if args.out else root / "shared" / "evidence.json"
+    out = Path(args.out).resolve() if args.out else _default_out(root, "shared/evidence.json")
+    if out is None:
+        return 1
 
     def run(ac) -> int:
         text = ac.evidence_text(root)
@@ -357,7 +374,8 @@ def build_parser() -> argparse.ArgumentParser:
                           help="Copy an output into the repository at PATH (from the project root) "
                                "and record that location; repeat for each")
     p_record.add_argument("--repeat", action="append", metavar="OUTPUTS.json",
-                          help="The printed outputs of another run of the same job, to fill `reproduced`; repeatable")
+                          help="The printed outputs of another run of the same job, in its own output folder, "
+                               "to fill `reproduced`; repeatable")
     p_record.add_argument("--runner", default="toil-cwl-runner", help="Runner name (default: toil-cwl-runner)")
     p_record.add_argument("--runner-version", metavar="V", help="Runner version (default: ask `RUNNER --version`)")
     p_record.add_argument("--batch-system", metavar="NAME", help="The runner's batch system, e.g. single_machine")

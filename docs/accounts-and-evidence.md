@@ -132,7 +132,10 @@ Rules:
 
 - **`code_version`** is the git tree id of a tree holding `workflow.cwl`, `tools/` and `scripts/`
   of the pipeline folder as they are on disk. `jobs/` and `runs/` are not part of it. It is
-  computed from the files, without git, so it is the same whether or not they are committed.
+  computed from the files, so it is the same whether or not they are committed. Inside a git work
+  tree, the files git ignores are left out (one `git check-ignore` call), so it is the id `git
+  write-tree` gives for those paths once they are committed. Outside one, `__pycache__/`, `*.pyc`
+  and `.DS_Store` are left out.
 - **`parameters`** are the job file's values that are not files. **`inputs`** are its files, by the
   workflow input they are given to.
 - **Checksums** are SHA-256, computed by the command. The runner's own checksums (Toil writes
@@ -145,6 +148,8 @@ Rules:
   and `identical` is true when every output of every run has the same SHA-256.
 - Every output needs at least one location. Outputs printed in a document are copied into
   `shared/` with `--publish`, which gives them a `repo:` location.
+- A `repo:` or `local:` location is where the file really is, symlinks followed, as a path from
+  the project root. A path whose real place is outside the project is never one.
 
 ## Evidence file
 
@@ -199,7 +204,7 @@ Every object has `kind` and `id` (the minted id). Five kinds carry more.
 | Field | |
 |---|---|
 | `name`, `sha256`, `size`, `description` | From the file record. |
-| `locations` | From the run record that lists this SHA-256; otherwise the account's `location`, as `repo:` or `local:`. |
+| `locations` | From the run record that lists this SHA-256; otherwise the account's `location`, as `repo:` or `local:` (left out when its real place is outside the project). |
 | `committed` | True when a location is `repo:`. |
 | `generated_by` | `{run, port}`: the run (handle) that wrote it. Absent for a file no recorded run wrote. |
 | `used_by` | A list of `{run, port}`, sorted. |
@@ -217,7 +222,8 @@ Every object has `kind` and `id` (the minted id). Five kinds carry more.
 | `inputs`, `outputs` | Lists of `{port, file}`, sorted by port. From the account's edges. |
 
 An activity is matched to the run record whose outputs have the same SHA-256 values as the files
-the activity generated.
+the activity generated. When several records do, the one with the activity's `code_version` is
+taken, then the newest run name; `lint` warns when two are still left.
 
 **`pipeline`**
 
@@ -256,11 +262,15 @@ sanitism runs record PIPELINE --job JOB --outputs OUTPUTS.json
 
 Write `pipelines/PIPELINE/runs/<run>.yaml` from a finished run. `OUTPUTS.json` is what the CWL
 runner printed: one entry per workflow output, each with the `path` of the file. `--publish`
-copies an output into the repository and records that location. `--repeat` names the printed
-output of another run of the same job, to fill `reproduced`. Without `--name` the run is today's
-date and the first free letter. Without `--runner-version` the runner is asked for it. A record
-that exists is replaced only with `--force`, and so is a `--publish` destination that holds other
-bytes (one with the same bytes is left as it is).
+copies an output into the repository and records that location. Its destination must really be
+in the project: a folder that is a symlink out of it, or a destination that is itself a symlink, is
+refused, `--force` or not; two ports cannot publish to one path. `--repeat` names the printed
+output of another run of the same job, to fill `reproduced`; the runs must have separate output
+folders, so a repeat that names one of the recorded run's own files is refused. Without `--name`
+the run is today's date and the first free letter. Without `--runner-version` the runner is asked
+for it (the last version-like word it prints). A record that exists is replaced only with
+`--force`, and so is a `--publish` destination that holds other bytes (one with the same bytes is
+left as it is).
 
 ```
 sanitism accounts install [--dapper VERSION] [--no-sync] [--root DIR]
@@ -277,16 +287,24 @@ sanitism accounts export  [--out FILE] [--check] [--root DIR]
   `--no-sync`, it runs `uv sync` and checks that the project's environment holds that release.
 - The other three run in the project's environment: `uv run --with sanitism sanitism accounts …`.
 - **`mint`** writes each account with its minted ids to `DIR/<area>/<account>.dapper.yaml`
-  (default `.sanitism/accounts/`) and the map of handles to ids to `DIR/handles.json`.
+  (default `.sanitism/accounts/`) and the map of handles to ids to `DIR/handles.json`. A copy it
+  minted earlier for an account that is gone or renamed is removed; other files in `DIR` are not
+  touched. `sanitism update` adds `.sanitism/` to the root `.gitignore` of an older project.
 - **`lint`** checks every account and exits 1 on an error:
   - DAPPER's `scientific-account` profile and its identity check;
   - every value locator, against the file's bytes when they are here (a file that is not here is
     reported as not checked, not as an error);
   - every file an account says a run wrote or read is in a run record with that SHA-256;
-  - every `repo:` location exists and has the recorded SHA-256;
+  - every `repo:` location exists and has the recorded SHA-256, and no location points outside
+    the project;
+  - each run matches one run record (a warning when two match equally);
   - no score name is used by two claims.
 - **`export`** writes the evidence file (default `shared/evidence.json`). With `--check` it writes
   nothing and exits 1 when the file on disk differs from what it would write.
+- A default `--out` that a symlink leads out of the project is refused; an `--out` that is given
+  is used as given.
+- `install --dapper` also takes a branch or a commit; the release check after `uv sync` is then
+  skipped, and the release installed is printed.
 
 ## What a reader does with the evidence file
 

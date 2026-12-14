@@ -1,0 +1,201 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sanitism.dev/schemas/evidence.schema.json",
+  "title": "sanitism evidence file",
+  "description": "shared/evidence.json, written by `sanitism accounts export` and read by document-sanity. See docs/accounts-and-evidence.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["evidence", "dapper", "objects", "variables", "files_by_sha256"],
+  "properties": {
+    "evidence": {"const": 1},
+    "dapper": {"type": "string", "minLength": 1},
+    "objects": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/handle"},
+      "additionalProperties": {"$ref": "#/$defs/object"}
+    },
+    "variables": {
+      "type": "object",
+      "additionalProperties": {"$ref": "#/$defs/handle"}
+    },
+    "files_by_sha256": {
+      "type": "object",
+      "propertyNames": {"$ref": "#/$defs/sha256"},
+      "additionalProperties": {"$ref": "#/$defs/handle"}
+    }
+  },
+  "$defs": {
+    "handle": {"type": "string", "pattern": "^[^#\\s]+(#[^#\\s]+)?$"},
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "text": {"type": "string", "minLength": 1},
+    "handles": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/handle"}},
+    "port_ref": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["run"],
+      "properties": {"run": {"$ref": "#/$defs/handle"}, "port": {"$ref": "#/$defs/text"}}
+    },
+    "port_file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["file"],
+      "properties": {"file": {"$ref": "#/$defs/handle"}, "port": {"$ref": "#/$defs/text"}}
+    },
+    "object": {
+      "type": "object",
+      "required": ["kind", "id"],
+      "properties": {
+        "kind": {"type": "string", "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"},
+        "id": {"type": "string", "pattern": "^dapper:[A-Za-z0-9]+\\.[A-Za-z0-9_-]+$"}
+      },
+      "allOf": [
+        {"if": {"properties": {"kind": {"const": "account"}}}, "then": {"$ref": "#/$defs/account"}},
+        {"if": {"properties": {"kind": {"const": "claim"}}}, "then": {"$ref": "#/$defs/claim"}},
+        {"if": {"properties": {"kind": {"const": "file"}}}, "then": {"$ref": "#/$defs/file"}},
+        {"if": {"properties": {"kind": {"const": "run"}}}, "then": {"$ref": "#/$defs/run"}},
+        {"if": {"properties": {"kind": {"const": "pipeline"}}}, "then": {"$ref": "#/$defs/pipeline"}},
+        {
+          "if": {"properties": {"kind": {"enum": ["account", "claim", "file", "run", "pipeline"]}}},
+          "else": {"$ref": "#/$defs/other"}
+        }
+      ]
+    },
+    "account": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": true, "id": true,
+        "name": {"$ref": "#/$defs/text"},
+        "context": {"$ref": "#/$defs/text"},
+        "account_kind": {"$ref": "#/$defs/text"},
+        "claims": {"$ref": "#/$defs/handles"}
+      }
+    },
+    "claim": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": true, "id": true,
+        "account": {"$ref": "#/$defs/handle"},
+        "statement": {"$ref": "#/$defs/text"},
+        "proposition": {"$ref": "#/$defs/text"},
+        "scores": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "name": {"$ref": "#/$defs/text"},
+              "value": {"type": ["number", "string", "boolean"]},
+              "unit": {"$ref": "#/$defs/text"},
+              "score_kind": {"$ref": "#/$defs/text"},
+              "interpretation": {"$ref": "#/$defs/text"},
+              "located": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "file": {"$ref": "#/$defs/handle"},
+                    "selector": {"$ref": "#/$defs/text"},
+                    "text": {"type": "string"},
+                    "byte_start": {"type": "integer", "minimum": 0},
+                    "byte_length": {"type": "integer", "minimum": 0}
+                  }
+                }
+              }
+            }
+          }
+        },
+        "derived_from": {"$ref": "#/$defs/handles"}
+      }
+    },
+    "file": {
+      "additionalProperties": false,
+      "required": ["committed"],
+      "properties": {
+        "kind": true, "id": true,
+        "name": {"$ref": "#/$defs/text"},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 0},
+        "description": {"$ref": "#/$defs/text"},
+        "locations": {"type": "array", "minItems": 1, "items": {"type": "string", "pattern": "^[^:\\s]+:.+$"}},
+        "committed": {"type": "boolean"},
+        "generated_by": {"$ref": "#/$defs/port_ref"},
+        "used_by": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/port_ref"}}
+      }
+    },
+    "run": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": true, "id": true,
+        "name": {"$ref": "#/$defs/text"},
+        "command": {"$ref": "#/$defs/text"},
+        "code_version": {"$ref": "#/$defs/text"},
+        "pipeline": {"$ref": "#/$defs/handle"},
+        "record": {"type": "string", "pattern": "^pipelines/[^/]+/runs/[^/]+\\.yaml$"},
+        "run": {"$ref": "#/$defs/text"},
+        "workflow": {"$ref": "#/$defs/text"},
+        "runner": {"type": "object"},
+        "containers": {"type": "array", "items": {"type": "string"}},
+        "parameters": {"type": "object"},
+        "reproduced": {"type": "object"},
+        "inputs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/port_file"}},
+        "outputs": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/port_file"}}
+      }
+    },
+    "pipeline": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": true, "id": true,
+        "name": {"$ref": "#/$defs/text"},
+        "origin": {"$ref": "#/$defs/text"},
+        "validated_with": {"$ref": "#/$defs/text"},
+        "code_version": {"$ref": "#/$defs/text"},
+        "language_version": {"$ref": "#/$defs/text"},
+        "language": {"$ref": "#/$defs/text"},
+        "definition": {"$ref": "#/$defs/handle"},
+        "graph": {"$ref": "#/$defs/graph"}
+      }
+    },
+    "graph": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nodes", "edges"],
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "label"],
+            "properties": {
+              "id": {"type": "string", "pattern": "^(in|step|out):.+$"},
+              "kind": {"enum": ["input", "step", "output"]},
+              "label": {"type": "string"},
+              "type": {"type": "string"},
+              "run": {"type": "string"},
+              "scatter": {"const": true}
+            }
+          }
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "array",
+            "prefixItems": [{"type": "string"}, {"type": "string"}],
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "other": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": true, "id": true,
+        "label": {"$ref": "#/$defs/text"}
+      }
+    }
+  }
+}

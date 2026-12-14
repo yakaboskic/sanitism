@@ -59,6 +59,26 @@ needs (each tool's own `pages init` writes a workflow inside its folder, where
 GitHub never runs it). It calls `make site`, which builds `docs/` to
 `site/docs/` and `present/` to `site/present/`.
 
+### Accounts, run records and the evidence file
+
+A number in the paper can be traced to the run that made it. A few commands
+do the bookkeeping:
+
+```bash
+uvx sanitism accounts install   # pin DAPPER in pyproject.toml (group `accounts`), uv sync
+sanitism runs record PIPELINE --job JOB --outputs OUTPUTS.json   # after a run: pipelines/PIPELINE/runs/<run>.yaml
+uv run --with sanitism sanitism accounts mint     # minted DAPPER ids, in .sanitism/accounts/
+uv run --with sanitism sanitism accounts lint     # check every account under accounts/
+uv run --with sanitism sanitism accounts export   # shared/evidence.json, which document-sanity reads
+```
+
+`runs record` does not run the workflow. It reads what the CWL runner printed,
+hashes every file, and says where its bytes are. The `accounts` commands need
+DAPPER at one release, which `accounts install` pins in the project, so they
+run in the project's environment (`uv run --with sanitism`), not with `uvx`.
+`make evidence` lints and exports. The formats and every flag are in
+[docs/accounts-and-evidence.md](docs/accounts-and-evidence.md).
+
 ### Working on the package
 
 ```bash
@@ -68,8 +88,9 @@ uv run sanitism init /tmp/try --yes
 
 `src/sanitism/overlay/` holds the root files as templates (`@@NAME@@` is
 filled in by `project.py`). The tests run both tools' real `init`, so they
-need the releases this package depends on (document-sanity 0.3 and
-presentation-sanity 0.5, the first that read `imports:`).
+need the releases this package depends on (document-sanity 0.4, the first
+that reads an evidence file, and presentation-sanity 0.5, the first that
+reads `imports:`).
 
 ### Releasing the package
 

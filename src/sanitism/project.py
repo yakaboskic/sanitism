@@ -423,6 +423,30 @@ def pages_init(
 
 # ── update ───────────────────────────────────────────────────────────────────
 
+MINTED_DIR = ".sanitism/"
+
+
+def _ignore_minted(root: Path, *, dry_run: bool = False) -> None:
+    """Add `.sanitism/` (what `sanitism accounts mint` writes) to the root .gitignore of a project
+    made before it was there."""
+    path = root / ".gitignore"
+    text = ""
+    if path.is_file():
+        with path.open(encoding="utf-8", newline="") as fh:
+            text = fh.read()
+    if any(line.strip() in (".sanitism", ".sanitism/", "/.sanitism", "/.sanitism/") for line in text.splitlines()):
+        return
+    if dry_run:
+        print(f"  .gitignore: would add {MINTED_DIR} (the minted copies of the accounts)")
+        return
+    eol = "\r\n" if "\r\n" in text else "\n"
+    if text and not text.endswith("\n"):
+        text += eol
+    with path.open("w", encoding="utf-8", newline="") as fh:
+        fh.write(text + MINTED_DIR + eol)
+    print(f"  .gitignore: added {MINTED_DIR} (the minted copies of the accounts)")
+
+
 def update_project(
     root: Path, *, shared: bool = False, lock: bool = True, dry_run: bool = False
 ) -> int:
@@ -449,6 +473,15 @@ def update_project(
         if m and m.group(1) != __version__:
             print(f"  note: {WORKFLOW} was written by sanitism v{m.group(1)}: "
                   "`sanitism pages init --force` regenerates it")
+    _ignore_minted(root, dry_run=dry_run)
+    # DAPPER stays where the project pinned it: another release can mint other ids.
+    from .install import find_pin
+
+    pin = find_pin(root)
+    if pin is not None:
+        release = f"DAPPER {pin.version}" if pin.version else f"DAPPER ({pin.requirement})"
+        print(f"  {release} stays pinned in {pin.where} (update never moves it; "
+              "`sanitism accounts install --dapper <version>` does)")
     if status or dry_run:
         return status
     if not lock:

@@ -1,0 +1,6 @@
+measurements:
+  class: File
+  path: ../../../present/data/plot_heights.tsv
+cutoff: 30.0
+sample_size: 3
+seed: 20261214

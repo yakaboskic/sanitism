@@ -31,3 +31,9 @@ releases of both tools: the version pins, the one lock, the agent skills.
 
 `sanitism pages init` writes one GitHub Pages workflow that publishes both
 sides (a Pages site is public, even from a private repository).
+
+`sanitism runs record` writes down a finished run of a workflow.
+`sanitism accounts install` pins DAPPER in the project, and
+`uv run --with sanitism sanitism accounts mint|lint|export` turn the accounts
+under `accounts/` into `shared/evidence.json`, so a number in the paper can be
+traced to the run that made it ([accounts and evidence](https://github.com/yakaboskic/sanitism/blob/main/docs/accounts-and-evidence.md)).

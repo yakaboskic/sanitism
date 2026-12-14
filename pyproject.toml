@@ -1,6 +1,6 @@
 [project]
 name = "sanitism"
-version = "0.1.0"
+version = "0.2.0"
 description = "One repository for a paper, its talks and what they share: `uvx sanitism init` sets up document-sanity and presentation-sanity side by side, with a shared manifest both import from."
 readme = "PYPI.md"
 requires-python = ">=3.10"
@@ -18,12 +18,14 @@ classifiers = [
 ]
 # `init` runs each tool's own `init`, so the project it makes carries the
 # template and the version pin of the tools installed next to this package.
-# Both need the releases that read `imports:` (document-sanity 0.3,
-# presentation-sanity 0.5).
+# document-sanity 0.4 is the first that reads the evidence file
+# `sanitism accounts export` writes; presentation-sanity 0.5 is the first that
+# reads `imports:`.
 dependencies = [
-    "document-sanity>=0.3.0,<0.4",
+    "document-sanity>=0.4.0,<0.5",
     "presentation-sanity>=0.5.0,<0.6",
     "pyyaml>=6.0",
+    "tomlkit>=0.12",
 ]
 
 [project.urls]
@@ -35,7 +37,12 @@ Issues = "https://github.com/yakaboskic/sanitism/issues"
 sanitism = "sanitism.cli:main"
 
 [dependency-groups]
-dev = ["pytest>=8"]
+dev = [
+    "dapper-model[lint]",
+    "jsonschema>=4",
+    "openpyxl>=3.1",
+    "pytest>=8",
+]
 
 [build-system]
 requires = ["hatchling>=1.27"]
@@ -51,3 +58,6 @@ packages = ["src/sanitism"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[tool.uv.sources]
+dapper-model = { git = "https://github.com/broadinstitute/dapper", rev = "0.3.4" }

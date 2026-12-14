@@ -1,0 +1,186 @@
+# An invented account for the sanitism tests: plant heights per plot. Not real data.
+files:
+- id: urn:draft:file-measurements
+  filename: plot_heights.tsv
+  sha256: dbd62a935bd85569d147a0c34dfb4bae1ff0f7aeceb90faca63d05db5268c7c3
+  size_in_bytes: 47
+  location: present/data/plot_heights.tsv
+  description: Heights of the plants in each plot, as measured.
+- id: urn:draft:file-tallies
+  filename: tallies.tsv
+  sha256: 8561a2af1cbf5cac6172aae0f0c4e3f0cf8813bd8b62cacc3a76d16d60ab4e4c
+  size_in_bytes: 47
+  location: shared/tables/tallies.tsv
+  description: Plants per height class.
+- id: urn:draft:file-picked
+  filename: picked.csv
+  sha256: 78e46b8ee6a8df9ab9f2c9602524634df6a0f2da8a5c5c546db77f08efe1e597
+  size_in_bytes: 71
+  location: shared/tables/picked.csv
+  description: Seeded sample of labelled plants.
+- id: urn:draft:file-chart
+  filename: chart.svg
+  sha256: 275afbb8bcb772627c13c360ed047ce7798126868897d5130dcd8252632710a0
+  size_in_bytes: 110
+  location: shared/figures/heights/chart.svg
+  description: Sampled heights against the cutoff.
+- id: urn:draft:file-workflow
+  filename: workflow.cwl
+  sha256: 35aa5892f831409c696b4edfd35fe36efadf50ed850b5b82905687253f095c2b
+  size_in_bytes: 910
+  location: pipelines/plot-heights/workflow.cwl
+pipelines:
+- id: urn:draft:pipe
+  name: Heights of plants per plot
+  definition: urn:draft:file-workflow
+  workflow_language: EDAM:format_3857
+  language_version: v1.2
+  code_version: 200ca3c5ecc6c02232dae9231161091ca01e892e
+  origin: AUTHORS
+  validated_with: cwltool --validate
+activities:
+- id: urn:draft:run
+  name: Run plot-heights/2026-12-14-a
+  pipeline: urn:draft:pipe
+  code_version: 200ca3c5ecc6c02232dae9231161091ca01e892e
+  container_image: python:3.12-slim
+  software_name: toil-cwl-runner
+  software_version: 9.6.0
+  command: toil-cwl-runner pipelines/plot-heights/workflow.cwl pipelines/plot-heights/jobs/small.yml
+- id: urn:draft:record
+  name: Authoring of the plant-heights account
+used_edges:
+- subject: urn:draft:run
+  predicate: prov:used
+  object: urn:draft:file-measurements
+  port: measurements
+was_generated_by_edges:
+- subject: urn:draft:file-tallies
+  predicate: prov:wasGeneratedBy
+  object: urn:draft:run
+  port: tallies
+- subject: urn:draft:file-picked
+  predicate: prov:wasGeneratedBy
+  object: urn:draft:run
+  port: picked
+- subject: urn:draft:file-chart
+  predicate: prov:wasGeneratedBy
+  object: urn:draft:run
+  port: chart
+value_locators:
+- id: urn:draft:loc-tall
+  file: urn:draft:file-tallies
+  byte_start: 36
+  byte_length: 1
+  value_text: '5'
+  selector: cell=4,2
+  media_type: text/tab-separated-values
+- id: urn:draft:loc-short
+  file: urn:draft:file-tallies
+  byte_start: 19
+  byte_length: 2
+  value_text: '14'
+  selector: cell=2,2
+  media_type: text/tab-separated-values
+- id: urn:draft:loc-total
+  file: urn:draft:file-tallies
+  byte_start: 44
+  byte_length: 2
+  value_text: '28'
+  selector: cell=5,2
+  media_type: text/tab-separated-values
+propositions:
+- id: urn:draft:prop-tall
+  statement: Some plants reach the cutoff height of 30 cm.
+  proposition_kind: RESULT
+- id: urn:draft:prop-short
+  statement: Most plants stay below half the cutoff height.
+  proposition_kind: RESULT
+- id: urn:draft:prop-total
+  statement: The plots hold a defined number of plants.
+  proposition_kind: RESULT
+- id: urn:draft:prop-mixed
+  statement: Plant heights differ between plots.
+  proposition_kind: RESULT
+claim_scores:
+- id: urn:draft:score-tall
+  name: plants_tall
+  score_kind: COUNT
+  value: 5
+  metric: plants
+  unit: plants
+  interpretation: Plants at or above 30 cm.
+  value_locators:
+  - urn:draft:loc-tall
+- id: urn:draft:score-short
+  name: plants_short
+  score_kind: COUNT
+  value: 14
+  metric: plants
+  unit: plants
+  interpretation: Plants below 15 cm.
+  value_locators:
+  - urn:draft:loc-short
+- id: urn:draft:score-total
+  name: plants_total
+  score_kind: COUNT
+  value: 28
+  metric: plants
+  unit: plants
+  interpretation: Plants measured in all plots.
+  value_locators:
+  - urn:draft:loc-total
+claims:
+- id: urn:draft:claim-tall
+  proposition: urn:draft:prop-tall
+  has_score:
+  - urn:draft:score-tall
+  was_generated_by: urn:draft:run
+  was_attributed_to:
+  - urn:example:person:test-author
+  was_derived_from:
+  - urn:draft:file-tallies
+  source_locator: class=tall
+- id: urn:draft:claim-short
+  proposition: urn:draft:prop-short
+  has_score:
+  - urn:draft:score-short
+  was_generated_by: urn:draft:run
+  was_attributed_to:
+  - urn:example:person:test-author
+  was_derived_from:
+  - urn:draft:file-tallies
+  source_locator: class=short
+- id: urn:draft:claim-total
+  proposition: urn:draft:prop-total
+  has_score:
+  - urn:draft:score-total
+  was_generated_by: urn:draft:run
+  was_attributed_to:
+  - urn:example:person:test-author
+  was_derived_from:
+  - urn:draft:file-tallies
+  source_locator: class=total
+- id: urn:draft:claim-mixed
+  proposition: urn:draft:prop-mixed
+  statement: Tall and short plants grow side by side in every plot sampled.
+  was_generated_by: urn:draft:run
+  was_attributed_to:
+  - urn:example:person:test-author
+  was_derived_from:
+  - urn:draft:file-tallies
+  - urn:draft:file-chart
+  source_locator: class rows short, tall
+scientific_accounts:
+- id: urn:draft:account
+  name: Plant heights (test)
+  account_kind: REPORT
+  component_claims:
+  - urn:draft:claim-tall
+  - urn:draft:claim-short
+  - urn:draft:claim-total
+  - urn:draft:claim-mixed
+  was_generated_by: urn:draft:record
+  was_attributed_to:
+  - urn:example:person:test-author
+  context: An invented account over made-up plant heights, for the sanitism tests.

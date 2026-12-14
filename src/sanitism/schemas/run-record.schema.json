@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sanitism.dev/schemas/run-record.schema.json",
+  "title": "sanitism run record",
+  "description": "pipelines/<pipeline>/runs/<run>.yaml, written by `sanitism runs record`. See docs/accounts-and-evidence.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["run_record", "run", "pipeline", "workflow", "code_version", "job", "runner", "outputs"],
+  "properties": {
+    "run_record": {"const": 1},
+    "run": {"type": "string", "pattern": "^[^/]+/[^/]+$"},
+    "pipeline": {"type": "string", "pattern": "^pipelines/[^/]+$"},
+    "workflow": {"$ref": "#/$defs/hashed_path"},
+    "code_version": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "job": {"$ref": "#/$defs/hashed_path"},
+    "parameters": {"type": "object"},
+    "runner": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "version"],
+      "properties": {
+        "name": {"type": "string", "minLength": 1},
+        "version": {"type": "string", "minLength": 1},
+        "batch_system": {"type": "string", "minLength": 1}
+      }
+    },
+    "containers": {
+      "type": "array",
+      "items": {"type": "string", "minLength": 1},
+      "uniqueItems": true
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "allOf": [{"$ref": "#/$defs/file"}],
+        "required": ["generated_by"],
+        "properties": {"generated_by": {"type": "string", "minLength": 1}}
+      }
+    },
+    "outputs": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "allOf": [{"$ref": "#/$defs/file"}],
+        "not": {"required": ["generated_by"]}
+      }
+    },
+    "reproduced": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["runs", "identical"],
+      "properties": {
+        "runs": {"type": "integer", "minimum": 2},
+        "identical": {"type": "boolean"}
+      }
+    }
+  },
+  "$defs": {
+    "sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "hashed_path": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["path", "sha256"],
+      "properties": {
+        "path": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"}
+      }
+    },
+    "location": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]*:.+$"
+    },
+    "file": {
+      "type": "object",
+      "required": ["port", "filename", "sha256", "size", "locations"],
+      "properties": {
+        "port": {"type": "string", "minLength": 1},
+        "filename": {"type": "string", "minLength": 1},
+        "sha256": {"$ref": "#/$defs/sha256"},
+        "size": {"type": "integer", "minimum": 0},
+        "locations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {"$ref": "#/$defs/location"},
+          "uniqueItems": true
+        },
+        "generated_by": true
+      },
+      "additionalProperties": false
+    }
+  }
+}

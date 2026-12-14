@@ -88,8 +88,9 @@ uv run sanitism init /tmp/try --yes
 
 `src/sanitism/overlay/` holds the root files as templates (`@@NAME@@` is
 filled in by `project.py`). The tests run both tools' real `init`, so they
-need the releases this package depends on (document-sanity 0.3 and
-presentation-sanity 0.5, the first that read `imports:`).
+need the releases this package depends on (document-sanity 0.4, the first
+that reads an evidence file, and presentation-sanity 0.5, the first that
+reads `imports:`).
 
 ### Releasing the package
 

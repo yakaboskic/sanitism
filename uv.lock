@@ -518,7 +518,7 @@ wheels = [
 
 [[package]]
 name = "document-sanity"
-version = "0.3.0"
+version = "0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "coolname" },
@@ -529,9 +529,9 @@ dependencies = [
     { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c6/14/fa53caec877440a00d6e714efb09f80eddaf3d4f9711763495866af2f1db/document_sanity-0.3.0.tar.gz", hash = "sha256:ddb92b2e6b0e843be445f0e6f4ba9376e10885e1dadee12786dccae1a2f0a2fd", size = 499412 }
+sdist = { url = "https://files.pythonhosted.org/packages/22/69/c121179d661643c2512dacb2efdc95500147139f5ff463e2efb74bf97541/document_sanity-0.4.0.tar.gz", hash = "sha256:00c6f2b3be323f2431a3fa5db0045c940e5d2eb016b8dc0e297aa68c9770bae3", size = 545880 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/da/b0/23c38778bb1791f9abcb8a09b944e25dfcca6d09a4b1cd6e8c552ed87a8d/document_sanity-0.3.0-py3-none-any.whl", hash = "sha256:44ce271ce011a3ac3ced3a281ea431386b56bc1fc7e90bd38c018dd010786d3e", size = 424678 },
+    { url = "https://files.pythonhosted.org/packages/0f/69/e0db454a3b0f1d39ed1155b0db3d5d0b551ddbd91c280a428d1d6007aee6/document_sanity-0.4.0-py3-none-any.whl", hash = "sha256:8c28bd87682c0568c57a2ca56db18ca2d16f4d8e230357d668481fec713fbf34", size = 454706 },
 ]
 
 [[package]]
@@ -2643,7 +2643,7 @@ wheels = [
 
 [[package]]
 name = "sanitism"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "document-sanity" },
@@ -2662,7 +2662,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "document-sanity", specifier = ">=0.3.0,<0.4" },
+    { name = "document-sanity", specifier = ">=0.4.0,<0.5" },
     { name = "presentation-sanity", specifier = ">=0.5.0,<0.6" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "tomlkit", specifier = ">=0.12" },

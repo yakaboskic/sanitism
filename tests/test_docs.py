@@ -103,3 +103,14 @@ def test_the_example_is_right(tmp_path, monkeypatch, capsys):
     # the account states the code version that the record computed
     run = evidence["objects"]["growth/blue-light#run"]
     assert run["code_version"] == yaml.safe_load((tmp_path / run["record"]).read_text())["code_version"]
+
+
+def test_phones_get_the_tall_pictures(tmp_path):
+    build_docs.build(tmp_path / "out")
+    page = (tmp_path / "out/docs/index.html").read_text()
+    assert '<source media="(max-width: 640px)" srcset="../figures/story-tall.svg"><img src="../figures/story.svg"' in page
+    # The landing page is written by hand: no drawing may be left without its tall one.
+    landing = (tmp_path / "out/index.html").read_text()
+    for tall in (ROOT / "site/figures").glob("*-tall.svg"):
+        wide = tall.name.replace("-tall", "")
+        assert landing.count(f'src="figures/{wide}"') == landing.count(f'srcset="figures/{tall.name}"')

@@ -306,22 +306,22 @@
         </li>
         <li class="step">
           <div><h3>The analysis becomes a pipeline</h3><p>The agent writes it in <a href="https://www.commonwl.org/">Common Workflow Language</a>, so it runs again on a laptop or a cluster. Each recorded run lists its files, settings and code.</p></div>
-          <figure class="pic"><img src="figures/pipeline.svg" width="640" height="330" loading="lazy" alt="seedlings.csv goes into a compare step, which writes two tables, and a plot step, which writes the figure. Two runs gave identical files."></figure>
+          <figure class="pic"><picture><source media="(max-width: 640px)" srcset="figures/pipeline-tall.svg" width="360" height="470"><img src="figures/pipeline.svg" width="640" height="330" loading="lazy" alt="seedlings.csv goes into a compare step, which writes two tables, and a plot step, which writes the figure. Two runs gave identical files."></picture></figure>
         </li>
         <li class="step">
           <div><h3>You decide what to claim</h3><p>State it in your words, with its scope and assumptions. It is saved as a structured object that points at its evidence.</p></div>
-          <figure class="pic"><img src="figures/claim.svg" width="640" height="390" loading="lazy" alt="A claim object: the statement, its scope, its assumption and its value 2.88 cm, linked to a cell of light_comparison.csv, the pipeline run and seedlings.csv."></figure>
+          <figure class="pic"><picture><source media="(max-width: 640px)" srcset="figures/claim-tall.svg" width="360" height="762"><img src="figures/claim.svg" width="640" height="390" loading="lazy" alt="A claim object: the statement, its scope, its assumption and its value 2.88 cm, linked to a cell of light_comparison.csv, the pipeline run and seedlings.csv."></picture></figure>
         </li>
         <li class="step wide">
           <div><h3>Tell the story</h3><p>Place the claim in your text and the number on your slides. Click a number to see where it came from.</p></div>
           <div class="pair">
-            <figure class="pic"><img src="shots/review-page.jpg" width="2800" height="1640" loading="lazy" alt="The results section of the example paper. The number 2.88 is selected, and a panel shows its claim, the input file, the pipeline run and the table cell."><figcaption>The paper</figcaption></figure>
+            <figure class="pic"><picture><source media="(max-width: 640px)" srcset="shots/review-page-tall.jpg" width="748" height="1464"><img src="shots/review-page.jpg" width="2800" height="1640" loading="lazy" alt="The results section of the example paper. The number 2.88 is selected, and a panel shows its claim, the input file, the pipeline run and the table cell."></picture><figcaption>The paper, and the evidence for one number</figcaption></figure>
             <figure class="pic"><img src="shots/slide.jpg" width="1600" height="900" loading="lazy" alt="A slide: Surviving seedlings were taller under blue light, 2.88 cm, next to the same figure."><figcaption>The talk</figcaption></figure>
           </div>
         </li>
         <li class="step">
           <div><h3>Hand it to a colleague</h3><p>Data, pipelines, claims, paper and talk are one GitHub repository. Your colleague can rerun the analysis and check that every number still matches.</p></div>
-          <figure class="pic"><img src="figures/share.svg" width="640" height="360" loading="lazy" alt="One repository with the folders data, pipelines, accounts, docs and present goes back and forth between you and a colleague, who reruns the pipeline and checks the claims."></figure>
+          <figure class="pic"><picture><source media="(max-width: 640px)" srcset="figures/share-tall.svg" width="360" height="590"><img src="figures/share.svg" width="640" height="360" loading="lazy" alt="One repository with the folders data, pipelines, accounts, docs and present goes back and forth between you and a colleague, who reruns the pipeline and checks the claims."></picture></figure>
         </li>
       </ol>
       <p class="small">From a real session with made-up seedling data. The chat is shortened.</p>
@@ -331,8 +331,8 @@
       <h2 id="claims-h">The claim is the source of truth</h2>
       <p class="sub">Claims are stored as <a href="https://github.com/broadinstitute/dapper">DAPPER</a> objects, an open model for scientific claims and the evidence under them.</p>
       <div class="turn">
-        <figure><img src="figures/copies.svg" width="560" height="340" loading="lazy" alt="A result is copied by hand into a paper, a talk and a proposal. The talk still shows an old number."><figcaption>Usually a result is copied into each document, and the copies drift apart.</figcaption></figure>
-        <figure><img src="figures/source.svg" width="560" height="340" loading="lazy" alt="One claim object, resting on data, is cited by a paper, a talk and a proposal. All show the same number."><figcaption>Here every document takes its number from one claim. Change the data, and the check names each claim that no longer fits.</figcaption></figure>
+        <figure><picture><source media="(max-width: 640px)" srcset="figures/copies-tall.svg" width="360" height="340"><img src="figures/copies.svg" width="560" height="340" loading="lazy" alt="A result is copied by hand into a paper, a talk and a proposal. The talk still shows an old number."></picture><figcaption>Usually a result is copied into each document, and the copies drift apart.</figcaption></figure>
+        <figure><picture><source media="(max-width: 640px)" srcset="figures/source-tall.svg" width="360" height="366"><img src="figures/source.svg" width="560" height="340" loading="lazy" alt="One claim object, resting on data, is cited by a paper, a talk and a proposal. All show the same number."></picture><figcaption>Here every document takes its number from one claim. Change the data, and the check names each claim that no longer fits.</figcaption></figure>
       </div>
       <p class="small">Papers cite the claim itself. Slides show its number and figure.</p>
     </section>
@@ -382,16 +382,27 @@
       var r = Array.prototype.map.call(pins, function (p) {
         var b = p.getBoundingClientRect();
         var c = p.closest(".page, .card").getBoundingClientRect();
-        return { l: c.left - o.left, r: c.right - o.left, y: (b.top + b.bottom) / 2 - o.top };
+        return { l: c.left - o.left, r: c.right - o.left, t: c.top - o.top, b: c.bottom - o.top, y: (b.top + b.bottom) / 2 - o.top };
       });
       svg.textContent = "";
-      if (!wide) return;
       [[0, 1], [1, 2], [1, 3]].forEach(function (pair, i) {
-        var a = r[pair[0]], b = r[pair[1]], mid = (a.r + b.l) / 2;
+        var a = r[pair[0]], b = r[pair[1]], from, to, d;
+        if (wide) {
+          var mid = (a.r + b.l) / 2;
+          from = [a.r, a.y]; to = [b.l, b.y];
+          d = "M" + from + " C" + mid + " " + a.y + " " + mid + " " + b.y + " " + to;
+        } else if (i < 2) {  // stacked: straight down to the next card, right of its caption
+          from = [a.r - 44, a.b]; to = [b.r - 44, b.t];
+          d = "M" + from + " L" + to;
+        } else {  // the second page: past the first one, along its edge
+          from = [a.r, a.b - 40]; to = [b.r, b.y];
+          var x = a.r + 9;
+          d = "M" + from + " Q" + x + " " + from[1] + " " + x + " " + (from[1] + 12) + " V" + (to[1] - 12) + " Q" + x + " " + to[1] + " " + to;
+        }
         var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-        path.setAttribute("d", "M" + a.r + " " + a.y + " C" + mid + " " + a.y + " " + mid + " " + b.y + " " + b.l + " " + b.y);
+        path.setAttribute("d", d);
         svg.appendChild(path);
-        [[a.r, a.y], [b.l, b.y]].forEach(function (at) {
+        [from, to].forEach(function (at) {
           var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
           dot.setAttribute("cx", at[0]); dot.setAttribute("cy", at[1]); dot.setAttribute("r", 5);
           svg.appendChild(dot);

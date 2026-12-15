@@ -1,4 +1,7 @@
-"""Draw the site's figures: `python3 figures/draw.py` writes site/figures/*.svg. System fonts only."""
+"""Draw the site's figures: `python3 figures/draw.py` writes site/figures/*.svg. System fonts only.
+
+Each figure has two drawings: NAME.svg runs across, NAME-tall.svg runs down, for
+phones. The tall one is 360 wide, so its text shows at about its real size."""
 from pathlib import Path
 from html import escape as e
 OUT = Path(__file__).resolve().parent.parent / "site/figures"
@@ -111,3 +114,83 @@ save("change.svg", 640, 264, "When the data changes",
   arrow("M340 105H386", THR, 2.5), box(394, 40, 222, 130, CAN, CAN, 14),
   t(414, 72, "The check", 16, CM), t(414, 102, "claim says", 17, CI), hl(508, 102, "2.88", 17), t(414, 134, "file says", 17, CI), hl(508, 134, "2.62", 17, fill="#f6c9c4"),
   t(24, 216, "The agent updates the claim, the paper and the talk,", 17), t(24, 238, "and tells you whether the claim still holds.", 17))
+
+
+# === the same figures, running down, for phones ====================================
+def tick(x, y): return f'<path d="M{x} {y}l7 7 13-15" fill="none" stroke="#1c7c43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+def down(x, y, n=26, color=THR, w=2.5): return arrow(f"M{x} {y}V{y+n}", color, w)
+
+def dots(x, y, pts, c): return "".join(f'<circle cx="{x+dx}" cy="{y+dy}" r="3.5" fill="{c}"/>' for dx, dy in pts)
+save("pipeline-tall.svg", 360, 470, "The analysis as a pipeline",
+  doc(112, 16, 136, 76), t(180, 50, "seedlings.csv", 14, INK, MONO, "middle"), t(180, 74, "your data", 15, MUT, SERIF, "middle"),
+  arrow("M160 98C160 124 94 112 94 138"), arrow("M200 98C200 124 266 112 266 138"),
+  *[box(x, 146, 124, 64, SRC, THR) + t(x+62, 176, a, 18, INK, SERIF, "middle") + t(x+62, 196, "one script", 14, MUT, SERIF, "middle") for x, a in ((32, "compare"), (204, "plot"))],
+  down(94, 216, 32, MUT, 2), down(266, 216, 32, MUT, 2),
+  doc(12, 256, 164, 132), t(20, 290, "difference_cm", 13, MUT, MONO), hl(128, 290, "2.88", 13, font=MONO),
+  t(20, 324, "ci_low_cm", 13, MUT, MONO), t(132, 324, "1.32", 13, INK, MONO), t(20, 358, "ci_high_cm", 13, MUT, MONO), t(132, 358, "4.44", 13, INK, MONO),
+  doc(184, 256, 164, 132),
+  dots(232, 256, ((0,104),(10,98),(-10,93),(4,86),(-6,79),(12,76),(0,64)), "#9a9a9a"), dots(300, 256, ((0,86),(-10,78),(10,64),(-4,58),(6,53),(-12,49),(0,28)), "#2479e0"),
+  f'<path d="M200 372H332" stroke="{MUT}" stroke-width="1.5"/>',
+  tick(26, 426), t(54, 433, "Run twice, identical files. Recorded.", 17))
+
+C = ["Surviving seedlings under", "blue light were on average", "taller than those under", "white light."]
+def rule(y): return f'<path d="M40 {y}H320" stroke="#33405a"/>'
+def proof(y, fn, title, a, b=None, **k): return fn(60, y, 240, 80 if b else 62, **k) + t(78, y+28, title, 17) + t(78, y+50, a, 13, MUT, MONO) + (t(78, y+68, b, 13, MUT, MONO) if b else "")
+save("claim-tall.svg", 360, 762, "A claim and its evidence",
+  box(18, 18, 324, 382, CAN, CAN, 14),
+  t(40, 50, "Claim", 15, CM), wrap(40, 79, C, 19, 26),
+  rule(176), t(40, 203, "Scope", 15, CM), wrap(40, 227, W["scope"], 17, 23),
+  rule(246), t(40, 273, "Assumption", 15, CM), wrap(40, 297, ["The two trays, one per light,", "were alike apart from the light"], 17, 23),
+  rule(340), t(40, 374, "Value", 15, CM), hl(94, 375, "2.88", 20), t(150, 375, "cm", 18, CI),
+  down(180, 406), proof(440, doc, "Table", "light_comparison", "row 2, column 2"),
+  down(180, 526), proof(560, box, "Pipeline run", "light-height", "2026-12-15-a", fill=SRC, stroke=THR),
+  down(180, 646), proof(680, doc, "Your data", "seedlings.csv"))
+
+save("share-tall.svg", 360, 590, "One repository, shared",
+  person(150, 36, THR), t(200, 72, "You", 19),
+  arrow("M168 104V140", THR, 2.5), arrow("M192 140V104", THR, 2.5),
+  box(30, 150, 300, 236, "#fff", INK, 12, 2), t(54, 186, "seedlings", 18, INK, MONO, weight=700),
+  "".join(t(54, 222 + i*34, a, 16, THR, MONO) + t(184, 222 + i*34, b, 17, MUT) for i, (a, b) in enumerate(rows)),
+  arrow("M168 396V432", THR, 2.5), arrow("M192 432V396", THR, 2.5),
+  person(150, 464, "#7a8699"), t(200, 500, "Colleague", 19),
+  tick(52, 558), t(82, 565, "Rerun it. The numbers match.", 18))
+
+def small(x, y, name, num, bad=False):
+    return doc(x, y, 104, 84) + t(x+12, y+28, name, 17) + lines(x+12, y+40, [44]) + hl(x+12, y+69, num, 17, fill="#f6c9c4" if bad else MARK)
+COLS = (12, 128, 244)
+save("copies-tall.svg", 360, 340, "Copied numbers drift",
+  doc(95, 16, 170, 96), t(113, 46, "result_v3.csv", 15, INK, MONO), hl(113, 88, "2.88", 22),
+  *[arrow(f"M180 118C180 160 {x+52} 150 {x+52} 194", MUT, 2, extra='stroke-dasharray="5 6"') for x in COLS],
+  small(12, 202, "Paper", "2.88"), small(128, 202, "Talk", "3.1", True), small(244, 202, "Proposal", "2.9", True),
+  t(180, 320, "copied by hand", 17, MUT, SERIF, "middle"))
+save("source-tall.svg", 360, 366, "One claim, cited everywhere",
+  doc(113, 16, 134, 52), t(180, 48, "your data", 17, INK, SERIF, "middle"), arrow("M180 108V76", THR, 2.5),
+  box(80, 114, 200, 98, CAN, CAN, 14), t(102, 144, "Claim", 16, CM), hl(102, 186, "2.88", 24), t(172, 186, "cm taller", 19, CI),
+  *[arrow(f"M{x+52} 262C{x+52} 236 {e_} 250 {e_} 220", THR, 2.5) for x, e_ in zip(COLS, (130, 180, 230))],
+  small(12, 266, "Paper", "2.88"), small(128, 266, "Talk", "2.88"), small(244, 266, "Proposal", "2.88"))
+
+def tall_step(y, title, sub, dark=False):
+    f, s, a, b = (CAN, CAN, CI, CM) if dark else (SRC, THR, INK, MUT)
+    return box(16, y, 208, 78, f, s, 10) + t(120, y+35, title, 20, a, SERIF, "middle") + t(120, y+59, sub, 16, b, SERIF, "middle")
+save("story-tall.svg", 360, 462, "From data to story",
+  tall_step(20, "Data", "you bring it"), tall_step(134, "Pipeline", "the agent runs it"), tall_step(248, "Claim", "you decide it", True), tall_step(362, "Story", "paper and talk"),
+  *[down(120, y, 24) for y in (103, 217, 331)],
+  arrow("M230 401C270 401 270 59 232 59", MUT, 2, extra='stroke-dasharray="5 6"'),
+  *[t(271, 188 + i*21, w, 16, MUT) for i, w in enumerate(("follow any", "number", "back to", "the data"))])
+
+save("data-tall.svg", 360, 486, "Small data in the repository, large data outside it",
+  box(20, 18, 320, 194, "#fff", INK, 12, 2), t(42, 52, "Your repository", 19, INK),
+  t(42, 82, "holds small files, and the", 17, MUT), t(42, 105, "fingerprint of large ones", 17, MUT),
+  doc(42, 126, 124, 64), t(104, 163, "small.csv", 15, INK, MONO, "middle"),
+  doc(194, 126, 124, 64), t(256, 154, "run", 15, INK, MONO, "middle"), t(256, 174, "record", 15, INK, MONO, "middle"),
+  arrow("M256 194V262", THR, 2.5), t(242, 244, "SHA-256", 15, THR, MONO, "end"),
+  box(20, 270, 320, 196, SRC, RULE, 12), t(42, 304, "Lab storage", 19, INK),
+  t(42, 334, "large or private files", 17, MUT), t(42, 357, "stay where they are", 17, MUT),
+  doc(42, 380, 160, 64), t(122, 417, "cohort.tsv", 15, INK, MONO, "middle"))
+
+save("change-tall.svg", 360, 480, "When the data changes",
+  doc(105, 18, 150, 74), t(180, 50, "seedlings.csv", 14, INK, MONO, "middle"), t(180, 75, "corrected", 17, "#a8322a", SERIF, "middle"),
+  down(180, 98), box(105, 132, 150, 62, SRC, THR), t(180, 169, "Run again", 18, INK, SERIF, "middle"),
+  down(180, 200), box(58, 234, 244, 134, CAN, CAN, 14),
+  t(82, 268, "The check", 17, CM), t(82, 302, "claim says", 19, CI), hl(190, 302, "2.88", 19), t(82, 338, "file says", 19, CI), hl(190, 338, "2.62", 19, fill="#f6c9c4"),
+  t(24, 404, "The agent updates the claim, the", 17), t(24, 427, "paper and the talk, and tells you", 17), t(24, 450, "whether the claim still holds.", 17))

@@ -27,6 +27,7 @@ from markdown_it import MarkdownIt
 ROOT = Path(__file__).resolve().parent.parent
 BASE = "https://sanitism.dev"
 SOURCE = "https://github.com/yakaboskic/sanitism/blob/main/docs"
+PHONE = "(max-width: 640px)"  # the landing page uses the same width
 EXTERNAL = re.compile(r"^(?:[a-z][a-z0-9+.-]*:|//)", re.I)
 
 
@@ -82,7 +83,7 @@ def href(target: str) -> str:
     return path + hash_ + anchor
 
 
-def render(page: Page) -> None:
+def render(page: Page, site: Path) -> None:
     md = MarkdownIt("commonmark", {"html": False}).enable("table")
     tokens = md.parse(page.text)
     seen: dict[str, int] = {}
@@ -105,7 +106,16 @@ def render(page: Page) -> None:
         return (f'<div class="code"><pre tabindex="0"><code>{html.escape(tokens[idx].content)}</code></pre>'
                 '<button type="button" class="copy">Copy</button></div>\n')
 
+    def image(tokens, idx, options, env):
+        """With a NAME-tall picture next to NAME, phones get that one."""
+        src, img = tokens[idx].attrGet("src"), md.renderer.image(tokens, idx, options, env)
+        tall = re.sub(r"(\.\w+)$", r"-tall\1", src)
+        if not src.startswith("../") or not (site / tall[3:]).is_file():
+            return img
+        return f'<picture><source media="{PHONE}" srcset="{html.escape(tall, quote=True)}">{img}</picture>'
+
     md.renderer.rules["fence"] = fence
+    md.renderer.rules["image"] = image
     md.renderer.rules["table_open"] = lambda *a: '<div class="table"><table>\n'
     md.renderer.rules["table_close"] = lambda *a: "</table></div>\n"
     page.body = md.renderer.render(tokens, md.options, {})
@@ -167,7 +177,7 @@ def plain(page: Page) -> str:
 def build(out: Path, docs: Path = ROOT / "docs", site: Path = ROOT / "site") -> list[Page]:
     pages = load(docs)
     for p in pages:
-        render(p)
+        render(p, site)
     check_links(pages, docs)
     template = (ROOT / "scripts" / "docs.html").read_text("utf-8")
     if out.exists():

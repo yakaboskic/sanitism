@@ -124,7 +124,9 @@ Every page leads with a picture and what to ask the agent. Keep them short;
 details belong in the reference pages. To add a page, write `docs/<page>.md` and list it in `docs/nav.yaml`. Link to
 other pages as `page.md#heading`, which works on GitHub as well; a link that
 leads nowhere stops the build. Each page is also published as Markdown, with
-`/llms.txt` and `/llms-full.txt`, for agents. The example that the docs
+`/llms.txt` and `/llms-full.txt`, for agents. A picture
+`NAME-tall` next to `NAME` is used on phones, without a mention in the page.
+The example that the docs
 and the agent skill use is `src/sanitism/skill/example/`; a test records and
 checks it.
 
@@ -139,7 +141,8 @@ this repo. Edit the source, then re-export:
 
 | Output in `site/` | Source | How to rebuild |
 |---|---|---|
-| `figures/`: `story`, `pipeline`, `claim`, `share`, `copies`, `source`, `data`, `change` | `figures/draw.py` | `python3 figures/draw.py` |
+| `figures/`: `story`, `pipeline`, `claim`, `share`, `copies`, `source`, `data`, `change`, each with a `-tall` drawing for phones | `figures/draw.py` | `python3 figures/draw.py` |
+| `shots/review-page-tall.jpg`, for phones | `shots/review-page.jpg` | its evidence panel, cropped |
 | `figures/seedlings.png`, `shots/review-page.jpg`, `shots/slide.jpg` | the example project, done by an agent from made-up data | its pipeline; the pages it built, in a browser |
 | `figures/*-pipeline.svg`, `figures/two-ways-in.svg` (the tools' READMEs show them) | `figures/*.drawio` | open in draw.io, or `draw.io -x -f svg -b 16 -o site/figures/NAME.svg figures/NAME.drawio` |
 | `media/one-number.mp4` and `-poster.jpg` (no longer on the page) | `media/scenes/one_number.py` (manim, no LaTeX needed) | see below |

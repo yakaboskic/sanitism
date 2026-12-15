@@ -15,7 +15,7 @@ a { color: var(--thread); text-decoration-thickness: 1px; text-underline-offset:
 a:hover { text-decoration-thickness: 2px; }
 :focus-visible { outline: 2px solid var(--thread); outline-offset: 3px; border-radius: 3px; }
 img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
-article p > img:only-child { width: 100%; margin: 24px 0; }
+article p > img:only-child, article picture img { width: 100%; margin: 24px 0; }
 .skip { position: absolute; left: -999px; }
 .skip:focus { left: 16px; top: 8px; z-index: 5; background: var(--paper); padding: 4px 8px; }
 

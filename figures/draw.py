@@ -2,6 +2,8 @@
 
 Each figure has two drawings: NAME.svg runs across, NAME-tall.svg runs down, for
 phones. The tall one is 360 wide, so its text shows at about its real size."""
+import math
+import re
 from pathlib import Path
 from html import escape as e
 OUT = Path(__file__).resolve().parent.parent / "site/figures"
@@ -11,9 +13,24 @@ def t(x, y, s, size=17, fill=INK, font=SERIF, anchor="start", weight=400, extra=
     return f'<text x="{x}" y="{y}" font-family="{font}" font-size="{size}" fill="{fill}" text-anchor="{anchor}" font-weight="{weight}" {extra}>{e(s)}</text>'
 def box(x, y, w, h, fill="#fff", stroke=RULE, r=8, sw=1.5, extra=""):
     return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{r}" fill="{fill}" stroke="{stroke}" stroke-width="{sw}" {extra}/>'
-def arrow(d, color=MUT, w=2, marker=True, extra=""):
-    m = f' marker-end="url(#{ {MUT:"m",THR:"b",CM:"l"}[color] })"' if marker else ""
-    return f'<path d="{d}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round"{m} {extra}/>'
+def arrow(d, color=MUT, w=2, extra=""):
+    """A line with a solid tip. `d` is one segment, M then H, V or C, and the tip ends where `d` does.
+
+    The line itself stops at the back of the tip, so a curve has finished bending there."""
+    c, n = re.search("[HVC]", d)[0], [float(v) for v in re.findall(r"-?[\d.]+", d)]
+    x, y = {"H": (n[-1], n[1]), "V": (n[0], n[-1]), "C": (n[-2], n[-1])}[c]
+    px, py = (n[-4], n[-3]) if c == "C" else (n[0], n[1])  # where the line comes from at its end
+    far = math.hypot(x - px, y - py)
+    ux, uy, size, half = (x - px) / far, (y - py) / far, 5 * w, 2.1 * w
+    bx, by = x - ux * size, y - uy * size
+    if c == "C":
+        n[-4:] = [px - ux * size, py - uy * size, bx, by]
+        line = "M{:g} {:g}C{:g} {:g} {:g} {:g} {:g} {:g}".format(*n)
+    else:
+        line = f"M{n[0]:g} {n[1]:g}L{bx:g} {by:g}"
+    tip = f"M{x:g} {y:g}L{bx-uy*half:g} {by+ux*half:g}L{bx+uy*half:g} {by-ux*half:g}Z"
+    return (f'<path d="{line}" fill="none" stroke="{color}" stroke-width="{w}" stroke-linecap="round" {extra}/>'
+            f'<path d="{tip}" fill="{color}" stroke="{color}" stroke-linejoin="round"/>')
 def hl(x, y, s, size=17, pad=4, anchor="start", font=SERIF, weight=400, fill=MARK, ink=INK):
     w = len(s) * size * (0.6 if font == MONO else 0.53) + 2 * pad
     left = x if anchor == "start" else x - w / 2
@@ -24,8 +41,7 @@ def doc(x, y, w, h, fold=14):
 def lines(x, y, ws, gap=13):
     return "".join(f'<rect x="{x}" y="{y+i*gap}" width="{w}" height="4" rx="2" fill="#dbe2ea"/>' for i, w in enumerate(ws))
 def save(name, w, h, title, *parts):
-    defs = "".join(f'<marker id="{i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="{c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker>' for i, c in (("m", MUT), ("b", THR), ("l", CM)))
-    (OUT / name).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"><title>{e(title)}</title><defs>{defs}</defs>\n<rect width="{w}" height="{h}" fill="#fff"/>\n' + "\n".join(parts) + "\n</svg>\n")
+    (OUT / name).write_text(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}" role="img"><title>{e(title)}</title>\n<rect width="{w}" height="{h}" fill="#fff"/>\n' + "\n".join(parts) + "\n</svg>\n")
 
 # --- the pipeline -----------------------------------------------------------
 save("pipeline.svg", 640, 330, "The analysis as a pipeline",

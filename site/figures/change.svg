@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 264" width="640" height="264" role="img"><title>When the data changes</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#566175" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2563a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#9aa8bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 264" width="640" height="264" role="img"><title>When the data changes</title>
 <rect width="640" height="264" fill="#fff"/>
 <path d="M24 70H140L154 84V140H24Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M140 70V84H154" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
 <text x="89" y="100" font-family="Menlo, Consolas, monospace" font-size="13" fill="#172033" text-anchor="middle" font-weight="400" >seedlings.csv</text>
 <text x="89" y="123" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#a8322a" text-anchor="middle" font-weight="400" >corrected</text>
-<path d="M160 105H206" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#b)" />
+<path d="M160 105L193.5 105" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" /><path d="M206 105L193.5 110.25L193.5 99.75Z" fill="#2563a8" stroke="#2563a8" stroke-linejoin="round"/>
 <rect x="214" y="70" width="120" height="70" rx="8" fill="#eef2f7" stroke="#2563a8" stroke-width="1.5" />
 <text x="274" y="110" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#172033" text-anchor="middle" font-weight="400" >Run again</text>
-<path d="M340 105H386" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#b)" />
+<path d="M340 105L373.5 105" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" /><path d="M386 105L373.5 110.25L373.5 99.75Z" fill="#2563a8" stroke="#2563a8" stroke-linejoin="round"/>
 <rect x="394" y="40" width="222" height="130" rx="14" fill="#172033" stroke="#172033" stroke-width="1.5" />
 <text x="414" y="72" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#9aa8bd" text-anchor="start" font-weight="400" >The check</text>
 <text x="414" y="102" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#e6eaf0" text-anchor="start" font-weight="400" >claim says</text>

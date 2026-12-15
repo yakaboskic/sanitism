@@ -1,18 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330" role="img"><title>The analysis as a pipeline</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#566175" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2563a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#9aa8bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330" role="img"><title>The analysis as a pipeline</title>
 <rect width="640" height="330" fill="#fff"/>
 <path d="M24 108H142L156 122V192H24Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M142 108V122H156" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
 <text x="90" y="146" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >seedlings.csv</text>
 <text x="90" y="170" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#566175" text-anchor="middle" font-weight="400" >your data</text>
-<path d="M160 136C196 136 190 82 222 82" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
-<path d="M160 164C196 164 190 218 222 218" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
+<path d="M160 136C196 136 180 82 212 82" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" /><path d="M222 82L212 86.2L212 77.8Z" fill="#566175" stroke="#566175" stroke-linejoin="round"/>
+<path d="M160 164C196 164 180 218 212 218" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" /><path d="M222 218L212 222.2L212 213.8Z" fill="#566175" stroke="#566175" stroke-linejoin="round"/>
 <rect x="228" y="50" width="124" height="64" rx="8" fill="#eef2f7" stroke="#2563a8" stroke-width="1.5" />
 <text x="290" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#172033" text-anchor="middle" font-weight="400" >compare</text>
 <text x="290" y="100" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#566175" text-anchor="middle" font-weight="400" >one script</text>
 <rect x="228" y="186" width="124" height="64" rx="8" fill="#eef2f7" stroke="#2563a8" stroke-width="1.5" />
 <text x="290" y="216" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#172033" text-anchor="middle" font-weight="400" >plot</text>
 <text x="290" y="236" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#566175" text-anchor="middle" font-weight="400" >one script</text>
-<path d="M356 82H420" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
-<path d="M356 218H420" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
+<path d="M356 82L410 82" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" /><path d="M420 82L410 86.2L410 77.8Z" fill="#566175" stroke="#566175" stroke-linejoin="round"/>
+<path d="M356 218L410 218" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" /><path d="M420 218L410 222.2L410 213.8Z" fill="#566175" stroke="#566175" stroke-linejoin="round"/>
 <path d="M428 36H602L616 50V128H428Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M602 36V50H616" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
 <text x="442" y="62" font-family="Menlo, Consolas, monospace" font-size="14" fill="#566175" text-anchor="start" font-weight="400" >difference_cm</text>
 <rect x="558" y="49" width="42" height="18" rx="3" fill="#ffe14d"/><text x="579" y="62" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >2.88</text>

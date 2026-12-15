@@ -123,8 +123,7 @@ Fix errors. Report warnings.
    in `docs/src/<doc>/manifest.yaml`.
 3. In the text, write `{{blue_minus_white_cm}}` for the number and
    `\dapper{growth/blue-light#claim-taller}` for the claim. Compute derived
-   numbers there too: `{{op: blue_mean_cm - white_mean_cm :.1f}}`. Write `\%`, not
-   `%`: in document-sanity 0.4.0 a bare `%` cuts the rest of the line from the PDF.
+   numbers there too: `{{op: blue_mean_cm - white_mean_cm :.1f}}`.
 4. A talk uses `<DataValue var="blue_minus_white_cm" />` and
    `<FigureImage figure="height_by_light" />`. Slides have no claim citation yet.
 5. `make docs-html VERSION=<doc>`, then `make check`. If manim or Node is

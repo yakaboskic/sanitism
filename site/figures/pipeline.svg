@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 330" width="640" height="330" role="img"><title>The analysis as a pipeline</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#566175" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2563a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#9aa8bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="640" height="330" fill="#fff"/>
+<path d="M24 108H142L156 122V192H24Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M142 108V122H156" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="90" y="146" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >seedlings.csv</text>
+<text x="90" y="170" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#566175" text-anchor="middle" font-weight="400" >your data</text>
+<path d="M160 136C196 136 190 82 222 82" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
+<path d="M160 164C196 164 190 218 222 218" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
+<rect x="228" y="50" width="124" height="64" rx="8" fill="#eef2f7" stroke="#2563a8" stroke-width="1.5" />
+<text x="290" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#172033" text-anchor="middle" font-weight="400" >compare</text>
+<text x="290" y="100" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#566175" text-anchor="middle" font-weight="400" >one script</text>
+<rect x="228" y="186" width="124" height="64" rx="8" fill="#eef2f7" stroke="#2563a8" stroke-width="1.5" />
+<text x="290" y="216" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#172033" text-anchor="middle" font-weight="400" >plot</text>
+<text x="290" y="236" font-family="Georgia, 'Times New Roman', serif" font-size="14" fill="#566175" text-anchor="middle" font-weight="400" >one script</text>
+<path d="M356 82H420" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
+<path d="M356 218H420" fill="none" stroke="#566175" stroke-width="2" stroke-linecap="round" marker-end="url(#m)" />
+<path d="M428 36H602L616 50V128H428Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M602 36V50H616" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="442" y="62" font-family="Menlo, Consolas, monospace" font-size="14" fill="#566175" text-anchor="start" font-weight="400" >difference_cm</text>
+<rect x="558" y="49" width="42" height="18" rx="3" fill="#ffe14d"/><text x="579" y="62" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >2.88</text>
+<text x="442" y="86" font-family="Menlo, Consolas, monospace" font-size="14" fill="#566175" text-anchor="start" font-weight="400" >ci_low_cm</text>
+<text x="562" y="86" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="start" font-weight="400" >1.32</text>
+<text x="442" y="110" font-family="Menlo, Consolas, monospace" font-size="14" fill="#566175" text-anchor="start" font-weight="400" >ci_high_cm</text>
+<text x="562" y="110" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="start" font-weight="400" >4.44</text>
+<path d="M428 158H602L616 172V278H428Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M602 158V172H616" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<circle cx="476" cy="254" r="4" fill="#9a9a9a"/><circle cx="486" cy="248" r="4" fill="#9a9a9a"/><circle cx="466" cy="243" r="4" fill="#9a9a9a"/><circle cx="480" cy="236" r="4" fill="#9a9a9a"/><circle cx="470" cy="229" r="4" fill="#9a9a9a"/><circle cx="488" cy="226" r="4" fill="#9a9a9a"/><circle cx="476" cy="214" r="4" fill="#9a9a9a"/>
+<circle cx="560" cy="236" r="4" fill="#2479e0"/><circle cx="550" cy="228" r="4" fill="#2479e0"/><circle cx="570" cy="214" r="4" fill="#2479e0"/><circle cx="556" cy="208" r="4" fill="#2479e0"/><circle cx="566" cy="203" r="4" fill="#2479e0"/><circle cx="548" cy="199" r="4" fill="#2479e0"/><circle cx="560" cy="178" r="4" fill="#2479e0"/>
+<path d="M444 264H600" stroke="#566175" stroke-width="1.5"/>
+<path d="M24 296l7 7 13-15" fill="none" stroke="#1c7c43" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="54" y="303" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#172033" text-anchor="start" font-weight="400" >Run twice, identical files. Recorded.</text>
+</svg>

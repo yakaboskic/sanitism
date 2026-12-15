@@ -1,8 +1,8 @@
-"""The documentation: it builds, it names every command, and its tutorial works."""
+"""The documentation: it builds, it names every command, and the example is right."""
 import argparse
 import json
 import re
-import subprocess
+import shutil
 import sys
 from pathlib import Path
 
@@ -73,34 +73,33 @@ def test_the_commands_page_has_every_command_and_option():
             assert "--root" in options
 
 
-def test_the_tutorial_works_as_written(tmp_path, monkeypatch, capsys):
-    """Its files, its run (without the containers), its record, its account."""
-    text = (DOCS / "trace-a-number.md").read_text()
-    for path, content in build_docs.titled_blocks(text).items():
-        f = tmp_path / path
-        f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(content)
-    for side in ("docs", "present"):
-        (tmp_path / side).mkdir(exist_ok=True)
+def test_the_example_is_right(tmp_path, monkeypatch, capsys):
+    """The skill's example: what its pipeline wrote (kept in tests/data) gives a valid record and account."""
+    shutil.copytree(ROOT / "src/sanitism/skill/example", tmp_path, dirs_exist_ok=True)
+    (tmp_path / "present").mkdir()
     (tmp_path / "Makefile").write_text("")
-    work, scripts = tmp_path / "work", tmp_path / "pipelines/plot-heights/scripts"
+    work, kept = tmp_path / "work", ROOT / "tests/data/light-height"
     work.mkdir()
-    subprocess.run([sys.executable, scripts / "label.py", tmp_path / "data/heights.csv", "--cutoff", "30.0"],
-                   cwd=work, check=True)
-    subprocess.run([sys.executable, scripts / "tally.py", "labelled.csv"], cwd=work, check=True)
-    (work / "first.json").write_text(json.dumps(
-        {"tallies": {"class": "File", "path": str(work / "tallies.csv")}}))
+    outputs = {"comparison": (kept / "light_comparison.csv", "shared/tables/light_comparison.csv"),
+               "groups": (kept / "light_groups.csv", "shared/tables/light_groups.csv"),
+               "figure": (ROOT / "site/figures/seedlings.png", "shared/figures/height_by_light/height_by_light.png")}
+    listed, publish = {}, []
+    for port, (source, target) in outputs.items():
+        copy = shutil.copy(source, work / Path(target).name)
+        listed[port] = {"class": "File", "path": str(copy)}
+        publish += ["--publish", f"{port}={target}"]
+    (work / "first.json").write_text(json.dumps(listed))
     monkeypatch.chdir(tmp_path)
-    assert cli.main(["runs", "record", "plot-heights", "--job", "pipelines/plot-heights/jobs/all.yml",
-                     "--outputs", "work/first.json", "--runner-version", "9.6.0",
-                     "--publish", "tallies=shared/tables/tallies.csv"]) == 0
+    assert cli.main(["runs", "record", "light-height", "--job", "pipelines/light-height/jobs/all.yml",
+                     "--outputs", "work/first.json", "--runner-version", "9.6.0", *publish]) == 0
     assert cli.main(["accounts", "lint"]) == 0, capsys.readouterr()
     assert cli.main(["accounts", "export"]) == 0
     evidence = json.loads((tmp_path / "shared/evidence.json").read_text())
-    assert evidence["variables"] == {"plants_tall": "growth/heights#claim-tall",
-                                     "plants_total": "growth/heights#claim-total"}
-    # the code version and the run are the ones the account states
-    run = evidence["objects"]["growth/heights#run"]
-    record = yaml.safe_load((tmp_path / run["record"]).read_text())
-    assert run["code_version"] == record["code_version"]
-    assert record["code_version"][:12] in text.split("## 4.")[1].split("## 5.")[0]
+    declared = yaml.safe_load((tmp_path / "shared/manifest.yaml").read_text())["variables"]
+    assert set(evidence["variables"]) == set(declared)
+    claim = evidence["objects"]["growth/blue-light#claim-taller"]
+    assert {s["name"]: s["value"] for s in claim["scores"]} == {k: v["value"] for k, v in declared.items()}
+    assert claim["scope"] and evidence["objects"]["growth/blue-light"]["assumptions"]
+    # the account states the code version that the record computed
+    run = evidence["objects"]["growth/blue-light#run"]
+    assert run["code_version"] == yaml.safe_load((tmp_path / run["record"]).read_text())["code_version"]

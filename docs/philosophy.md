@@ -1,63 +1,31 @@
-# Design philosophy
+# Principles
 
-The choices behind sanitism, and what each one costs.
+![A result copied by hand into a paper, a talk and a proposal, which no longer agree.](../site/figures/copies.svg)
 
-## One source for each fact
+Most results live in a file, and are copied by hand into each document. Sanitism turns that around.
 
-A number, a figure or a claim is written down in one place, and everything that shows it is
-generated. A paper, its proposal and three talks then can't disagree about the sample size. The
-price is a build step: nobody fixes a typo in the PDF.
+**The claim is the source of truth.** Papers and talks are ways of telling it. They change often; the
+claim changes only when the evidence does.
 
-## Every number has a source
+**People decide, agents do the bookkeeping.** You choose the question, the claim and the story. The
+agent writes the pipelines, keeps the records and checks them.
 
-A value carries where it came from: at least a note, at best a claim that is checked against the
-bytes of a file and the run that wrote it. The review page shows which of these each number has. An
-untraced number is allowed, but it is visible.
+**A missing source is shown.** It is never guessed. An untraced number is allowed, and marked.
 
-Leave provenance out when you don't know it. A guessed source is worse than none, because a reader
-will believe it.
+**Everything is a plain file in git.** You can read the data, the code, the claims and the text
+without sanitism.
 
-## Claims are separate from prose
+**Nobody else has to know.** A co-author gets a normal Word file, and a journal a normal PDF.
 
-The account holds what you assert. The manuscript argues for it. They are different jobs, and
-they change at different times: a sentence is rewritten twenty times while the claim under it stays
-the same. So the manuscript is written by hand and cites the account, and no prose is generated from
-claims.
+## Practices
 
-Paper, deck and post are printouts of the same work, for different readers. `accounts/` is the part
-meant to outlive all of them.
+Your agent follows these. They are worth knowing when you review its work.
 
-## Record the run, don't wrap it
-
-sanitism reads what a CWL runner printed and writes down what happened. Toil and your cluster do the
-running. The pipeline works without sanitism, and a colleague can run it without installing it.
-
-CWL is more verbose than a shell script. It is used because it states inputs, outputs and
-containers, and those are what a record has to contain.
-
-## Checksums over promises
-
-Files are identified by SHA-256, and code by its git tree. Two people can tell whether they hold the
-same file without asking each other, and data too large or too private to share can still be named
-exactly.
-
-## Same input, same output
-
-Generated files carry no timestamps and no machine paths, so two people who export from one commit
-get identical bytes. A diff then means that something changed.
-
-## Versions are folders
-
-An earlier version stays in the tree, builds with the current tools and can be read next to the new
-one. Branches are for work in progress. Pinned versions and one lock file keep the tools themselves
-from changing under a paper.
-
-## Plain files
-
-Everything is Markdown, YAML, CSV or code, in git. You can read it without sanitism, diff it, and
-hand it to an agent.
-
-## Plain on the outside
-
-The machinery is for the people who make the work. A co-author gets a normal Word file, a journal
-gets a normal PDF, and neither mentions any of this.
+| | |
+|---|---|
+| Data | Clean it in the pipeline, not in the file. Never commit large or private files. |
+| Pipelines | One per question. Every cutoff and seed is a setting. Run twice before you rely on it. |
+| Claims | Write it so that it could be wrong. Say what it holds for and what you assume. |
+| Numbers | Never retype one. Trace the abstract first. |
+| Git | Commit a run together with its code and outputs. Tag what you submit. |
+| Before you share | `make evidence` and `make check` pass, and you have read the PDF. |

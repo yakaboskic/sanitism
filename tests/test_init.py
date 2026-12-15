@@ -34,6 +34,7 @@ def test_layout(made: Path):
         "docs/pyproject.toml", "docs/src/manuscript/manifest.yaml", "docs/src/proposal/manifest.yaml",
         "present/pyproject.toml", "present/manifest.yaml", "present/presentations/kickoff/slides.md",
         "present/shared/vite.config.ts",
+        ".claude/skills/sanitism/SKILL.md", ".agents/skills/sanitism/example/accounts/growth/blue-light.yaml",
         ".claude/skills/document-sanity/SKILL.md", ".claude/skills/presentation-sanity/SKILL.md",
         ".agents/skills/document-sanity/SKILL.md", ".agents/skills/presentation-sanity/SKILL.md",
     ):
@@ -195,7 +196,7 @@ def test_update_runs_both_tools_and_refreshes_the_root_skills(tmp_path: Path, ca
     dest = tmp_path / "older"
     assert main(["init", str(dest), *ANSWERS]) == 0
     # Make it look like an older project: stale skills, an old Vite config, no DataTable.
-    for name in ("document-sanity", "presentation-sanity"):
+    for name in ("sanitism", "document-sanity", "presentation-sanity"):
         (dest / ".claude/skills" / name / "SKILL.md").write_text("old skill\n")
     (dest / "present/shared/components/DataTable.vue").unlink()
     (dest / "present/shared/vite.config.ts").write_text("export default {}\n")
@@ -207,7 +208,7 @@ def test_update_runs_both_tools_and_refreshes_the_root_skills(tmp_path: Path, ca
     assert main(["update", "--root", str(dest), "--no-lock"]) == 0
     out = capfd.readouterr().out
     assert "document-sanity v" in out and "presentation-sanity v" in out
-    for name in ("document-sanity", "presentation-sanity"):
+    for name in ("sanitism", "document-sanity", "presentation-sanity"):
         assert (dest / ".claude/skills" / name / "SKILL.md").read_text() != "old skill\n"
     assert not (dest / "docs/.claude").exists() and not (dest / "present/.claude").exists()
     assert (dest / "present/shared/components/DataTable.vue").is_file()

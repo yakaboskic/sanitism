@@ -1,0 +1,4 @@
+measurements:
+  class: File
+  path: ../../../data/seedlings.csv
+confidence: 0.95

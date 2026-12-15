@@ -14,6 +14,7 @@ import datetime as _dt
 import json
 import re
 from dataclasses import dataclass, field
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -389,6 +390,44 @@ def _readable(text: str, inverse: dict[str, str]) -> str:
     return pattern.sub(lambda m: inverse[m.group(0)], text)
 
 
+def _numbers(text: Any) -> list[Decimal]:
+    """The number a located text spells: `12,453`, `6.2e-4`; `41%` is 41 and also 0.41."""
+    raw = str(text).strip().replace(",", "").replace("\u2212", "-")
+    percent = raw.endswith("%")
+    try:
+        number = Decimal(raw.rstrip("% "))
+    except InvalidOperation:
+        return []
+    if not number.is_finite():
+        return []
+    return [number, number / 100] if percent else [number]
+
+
+def stale_scores(acc: Account) -> list[Finding]:
+    """Scores whose value is not the number at the place they name.
+
+    A score may state fewer decimals than the file has. With several places, the
+    value can be worked out from them, so that is a warning.
+    """
+    findings = []
+    for sid, score in acc.of_class("ClaimScore"):
+        value = score.get("value")
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            continue
+        texts = [acc.get(lid).get("value_text") for lid in score.get("value_locators") or []]
+        read = [n for text in texts for n in _numbers(text)]
+        if not read:
+            continue
+        stated = Decimal(str(value))
+        slack = Decimal(1).scaleb(int(stated.as_tuple().exponent)) / 2
+        if all(abs(n - stated) > slack for n in read):
+            where = " and ".join(repr(t) for t in texts)
+            findings.append(Finding(
+                "error" if len(texts) == 1 else "warning",
+                f"{acc.handle(sid)}: the score says {value}, its place in the file says {where}"))
+    return findings
+
+
 def lint_account(acc: Account, ctx: Context) -> tuple[list[Finding], dict[str, int]]:
     findings: list[Finding] = []
     counts = {"locators": 0, "files": 0, "repo": 0}
@@ -431,6 +470,8 @@ def lint_account(acc: Account, ctx: Context) -> tuple[list[Finding], dict[str, i
             findings.append(Finding(
                 "error", f"{h}: {problem}, not {loc.get('value_text')!r} "
                          f"({path.relative_to(ctx.root) if path.is_relative_to(ctx.root) else path})"))
+
+    findings += stale_scores(acc)
 
     # Every file a run (an activity that names a pipeline) wrote or read is in a
     # run record with that SHA-256.
@@ -558,7 +599,7 @@ def account_objects(acc: Account, ctx: Context) -> dict[str, dict]:
         obj: dict[str, Any] = {"kind": kind, "id": acc.ids[draft]}
 
         if kind == "account":
-            for key in ("name", "context", "account_kind"):
+            for key in ("name", "context", "assumptions", "account_kind"):
                 _put(obj, key, rec.get(key))
             _put(obj, "claims", acc.refs(rec.get("component_claims")))
 
@@ -569,6 +610,7 @@ def account_objects(acc: Account, ctx: Context) -> dict[str, dict]:
             prop = acc.get(rec.get("proposition"))
             _put(obj, "statement", rec.get("statement") or prop.get("statement"))
             _put(obj, "proposition", prop.get("statement"))
+            _put(obj, "scope", prop.get("scope"))
             scores = []
             for sid in rec.get("has_score") or []:
                 score = acc.get(sid)

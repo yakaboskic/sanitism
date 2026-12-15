@@ -50,7 +50,7 @@ Write the GitHub Pages workflow. The site is public, even from a private reposit
 sanitism runs record PIPELINE --job JOB --outputs OUTPUTS.json
 ```
 
-Write a run record from a finished run. See [Pipelines](pipelines.md#record-it).
+Write a run record from a finished run. See [Every step by hand](by-hand.md#3-record-the-run).
 
 | Option | |
 |---|---|

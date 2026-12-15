@@ -1,56 +1,33 @@
-# Data
+# Bring your data
 
-Where files live, and how the repository knows about the ones it doesn't hold.
+![Small files live in the repository. Large files stay on lab storage, and the repository keeps their SHA-256 fingerprint.](../site/figures/data.svg)
 
-## What goes in git
+Small files that you may share go in `data/`. Your agent never edits them. If you correct one
+yourself, [ask for an update](maintain.md#when-something-changes).
 
-| Kind | Where | In git |
-|---|---|---|
-| Small inputs you may share | `data/` | yes |
-| Results that get printed | `shared/tables/`, `shared/figures/` | yes |
-| Large or restricted inputs | storage outside the repository, or a git-ignored folder | no |
-| Intermediate files | wherever the runner puts them | no |
+Large or private files stay where they are. The project records each one's fingerprint (SHA-256),
+size and place, so a colleague with access can check that they have the same file.
 
-Large data is never committed. The run record holds its SHA-256, its size and its location, so a
-reader knows exactly which file was used, and a colleague with access can check that they have the
-same one.
+## Ask your agent
 
-## Locations
+> The cohort is at /mnt/lab/cohort.tsv and too big for git. Use it from there.
 
-`sanitism runs record` works out where each file is and writes one of these:
-
-| Location | Meaning |
-|---|---|
-| `repo:data/heights.csv` | In the repository. Anyone with a clone has it. |
-| `local:data/big.tsv` | Under the project folder, but ignored by git. Only the machine that made the record is known to have it. |
-| `lab-store:cohort/big.tsv` | On named storage, declared in `pipelines/roots.yaml`. |
-
-Prefer a named root over `local:` for anything a colleague will need.
-
-## Named storage
-
-Declare shared storage once, with how to get access:
+The agent names the storage once, in `pipelines/roots.yaml`:
 
 ```yaml
-# pipelines/roots.yaml
 roots:
   lab-store:
-    description: The lab's shared storage on the cluster.
-    access: Any member of the lab group; ask the lab for an account.
+    description: The lab's shared storage.
+    access: Any member of the lab; ask for an account.
 ```
 
-Where it is mounted differs per machine, so that stays out of git. Set an environment variable named
-after the root, in upper case with `-` as `_`:
+Each person says where it is on their own machine:
 
 ```bash
 export SANITISM_ROOT_LAB_STORE=/mnt/lab
 ```
 
-A file outside the project and outside every root has no location, and `runs record` refuses to
-write the record. Move the file, or declare its storage as a root.
+## Before you use private data
 
-## Restricted data
-
-A checksum, a file name, a path and the job's parameters end up in the run record and in
-`shared/evidence.json`, and the review page shows them. If a file name or a path is itself
-sensitive, rename the file before the run.
+File names, paths and settings are stored with each run and shown on the paper's web page. Rename a
+file whose name gives something away.

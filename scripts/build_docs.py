@@ -55,18 +55,6 @@ def slug(text: str) -> str:
     return re.sub(r"[^\w\- ]", "", text.strip().lower()).replace(" ", "-")
 
 
-def fence_title(info: str) -> str | None:
-    """`yaml title=pipelines/x/workflow.cwl` → the path."""
-    m = re.search(r"\btitle=(\S+)", info)
-    return m[1] if m else None
-
-
-def titled_blocks(text: str) -> dict[str, str]:
-    """The files a page shows in full, by path: the tutorial's test writes them out."""
-    return {path: t.content for t in MarkdownIt().parse(text)
-            if t.type == "fence" and (path := fence_title(t.info))}
-
-
 def load(docs: Path) -> list[Page]:
     pages = [Page(section=s["section"], **p)
              for s in yaml.safe_load((docs / "nav.yaml").read_text("utf-8")) for p in s["pages"]]
@@ -114,10 +102,7 @@ def render(page: Page) -> None:
                 c.attrSet(key, href(c.attrGet(key)))
 
     def fence(tokens, idx, options, env):
-        t = tokens[idx]
-        title = fence_title(t.info)
-        head = f'<span class="file">{html.escape(title)}</span>' if title else ""
-        return (f'<div class="code">{head}<pre tabindex="0"><code>{html.escape(t.content)}</code></pre>'
+        return (f'<div class="code"><pre tabindex="0"><code>{html.escape(tokens[idx].content)}</code></pre>'
                 '<button type="button" class="copy">Copy</button></div>\n')
 
     md.renderer.rules["fence"] = fence
@@ -193,8 +178,8 @@ def build(out: Path, docs: Path = ROOT / "docs", site: Path = ROOT / "site") -> 
         (out / "docs" / p.out).write_text(page_html(template, pages, i), "utf-8")
         (out / "docs" / p.file).write_text(plain(p), "utf-8")
     index = ["# Sanitism", "",
-             "> One repository for a piece of research: pipelines, the claims made from them, and the papers "
-             "and talks that print those claims, with every number traceable to the run behind it.", ""]
+             "> Analyse data with an AI agent, record what you find as claims tied to that data (DAPPER objects), "
+             "and cite them in papers and talks. One repository holds all of it.", ""]
     section = None
     for p in pages:
         if p.section != section:

@@ -36,6 +36,7 @@ DOCS = "docs"
 PRESENT = "present"
 SHARED = "shared"
 OVERLAY = Path(__file__).parent / "overlay"
+SKILL = Path(__file__).parent / "skill"
 # Claude Code reads .claude/skills/; Codex, Pi, Cursor and others .agents/skills/.
 SKILL_DIRS = (".claude/skills", ".agents/skills")
 WORKFLOW = ".github/workflows/pages.yml"
@@ -157,12 +158,13 @@ def root_files(a: Answers, first_doc: str, first_presentation: str) -> dict[str,
 
 
 def skill_files() -> dict[str, bytes]:
-    """Both tools' agent skills, for the root's .claude/skills and .agents/skills."""
+    """The three agent skills, for the root's .claude/skills and .agents/skills."""
     from document_sanity.init_project import skill_dir as document_skill
     from presentation_sanity.init_project import skill_dir as presentation_skill
 
     files: dict[str, bytes] = {}
     for name, source in (
+        ("sanitism", SKILL),
         ("document-sanity", document_skill()),
         ("presentation-sanity", presentation_skill()),
     ):
@@ -447,6 +449,22 @@ def _ignore_minted(root: Path, *, dry_run: bool = False) -> None:
     print(f"  .gitignore: added {MINTED_DIR} (the minted copies of the accounts)")
 
 
+def _update_skill(root: Path, *, dry_run: bool = False) -> None:
+    """Refresh sanitism's own skill wherever the project keeps agent skills."""
+    for base in SKILL_DIRS:
+        if not (root / base).is_dir():
+            continue  # a project made with --no-skills
+        prefix = f"{base}/sanitism/"
+        new = {k: v for k, v in skill_files().items() if k.startswith(prefix)}
+        stale = [k for k, v in new.items()
+                 if not (root / k).is_file() or (root / k).read_bytes() != v]
+        for rel in stale if not dry_run else ():
+            (root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (root / rel).write_bytes(new[rel])
+        state = "up to date" if not stale else f"{len(stale)} file(s) {'to write' if dry_run else 'written'}"
+        print(f"  {prefix}: {state}")
+
+
 def update_project(
     root: Path, *, shared: bool = False, lock: bool = True, dry_run: bool = False
 ) -> int:
@@ -474,6 +492,7 @@ def update_project(
             print(f"  note: {WORKFLOW} was written by sanitism v{m.group(1)}: "
                   "`sanitism pages init --force` regenerates it")
     _ignore_minted(root, dry_run=dry_run)
+    _update_skill(root, dry_run=dry_run)
     # DAPPER stays where the project pinned it: another release can mint other ids.
     from .install import find_pin
 

@@ -1,8 +1,8 @@
 # sanitism
 
-One repository for a piece of work and everything written about it: the
-paper, the talks, the blog posts, and the numbers, figures and tables they
-share.
+We record the claims so that you can focus on the storytelling. Analyse your
+data with an AI agent, record what you find as claims tied to that data, and
+place them in your papers and talks. One repository holds all of it.
 
 ```bash
 uvx sanitism init my-project
@@ -21,7 +21,7 @@ A number declared once in `shared/manifest.yaml` is `{{cohort_size}}` in the
 paper and `<DataValue var="cohort_size" />` in the deck, with the same
 provenance behind both. Change it there and every output follows.
 
-- [sanitism.dev](https://sanitism.dev)
+- [sanitism.dev](https://sanitism.dev) and its [documentation](https://sanitism.dev/docs/)
 - [document-sanity](https://github.com/yakaboskic/document-sanity): Markdown and one manifest to PDF, HTML and Word
 - [presentation-sanity](https://github.com/yakaboskic/presentation-sanity): one manifest to Slidev decks and VitePress posts
 - [How imports work](https://github.com/yakaboskic/document-sanity/blob/main/docs/imports.md)

@@ -2,23 +2,19 @@
 # previous/next links and llms.txt. Every page in docs/ has to be listed.
 - section: Start
   pages:
-    - {file: index.md, title: Overview, about: What sanitism is and how the parts connect.}
-    - {file: getting-started.md, title: Getting started, about: "Install, start a project, build it and share one number."}
-    - {file: trace-a-number.md, title: Trace a number, about: "Tutorial: pipeline, run record, account, evidence file and review page, with every file in full."}
-- section: Guides
+    - {file: index.md, title: Overview, about: "From data to a claim to a story, in one picture."}
+    - {file: getting-started.md, title: Getting started, about: "Install, start a project and ask your data a question."}
+- section: Working on a project
   pages:
-    - {file: project-layout.md, title: Project layout, about: "What belongs in each folder, and which files are generated."}
-    - {file: data.md, title: Data, about: "What goes in git, named storage, and data that stays outside."}
-    - {file: pipelines.md, title: Pipelines, about: "Write a CWL pipeline, run it with Toil locally or on a cluster, record it and rerun it."}
-    - {file: accounts.md, title: Accounts, about: "State claims in DAPPER, locate their numbers, check and export them."}
-    - {file: review-page.md, title: Review page, about: "What the marks on numbers mean, \\dapper{} citations, and publishing without them."}
-    - {file: maintain.md, title: Maintaining a project, about: "Daily routine, updates, new versions, co-authors and publishing."}
-- section: Principles
-  pages:
-    - {file: philosophy.md, title: Design philosophy, about: The design choices and what each one costs.}
-    - {file: practices.md, title: Best practices, about: "Checklists for numbers, code, pipelines, data, accounts and git."}
+    - {file: data.md, title: Bring your data, about: "What goes in git, and what to do with large or private files."}
+    - {file: pipelines.md, title: Analyse it, about: "Explore with an agent; keep what matters as a CWL pipeline with a recorded run."}
+    - {file: accounts.md, title: Record the claim, about: "What you assert, its scope and assumptions, and the evidence under it, as a DAPPER object."}
+    - {file: storytelling.md, title: Tell the story, about: "Place claims, numbers and figures in papers and talks, and follow them back."}
+    - {file: maintain.md, title: Share and update, about: "Hand the repository to a colleague, rerun, update the tools, publish."}
 - section: Reference
   pages:
+    - {file: philosophy.md, title: Principles, about: "Why it works this way, and the practices that follow."}
+    - {file: project-layout.md, title: Folders, about: "What each folder holds and who writes it."}
+    - {file: by-hand.md, title: Every step by hand, about: "The commands behind the agent's work, with a complete example, and how to run on a cluster."}
     - {file: commands.md, title: Commands, about: Every sanitism command and make target.}
     - {file: accounts-and-evidence.md, title: File formats, about: "The contract for run records, handles, locations and the evidence file."}
-    - {file: agents.md, title: Working with agents, about: "Plain-text docs, skills and the rules an agent follows."}

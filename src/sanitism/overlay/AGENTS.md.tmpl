@@ -8,7 +8,10 @@ This repository holds one piece of work and everything written about it.
 | `present/` | talks and posts: `manifest.yaml` + `presentations/<id>/` → Slidev decks, VitePress blogs | presentation-sanity; its ROOT is `present/` |
 | `shared/` | `manifest.yaml`, `figures/`, `tables/`: what both sides quote | imported by the manifests on both sides |
 
-A project can also have these, which `init` does not create:
+**The user has data or a question? Start with the sanitism skill**
+(`.claude/skills/sanitism/SKILL.md`, also under `.agents/skills/`). It goes from
+the data through a CWL pipeline to a claim the paper can cite, and creates these
+on the way:
 
 | Folder | What it is | Who writes it |
 |---|---|---|
@@ -16,9 +19,7 @@ A project can also have these, which `init` does not create:
 | `accounts/<area>/<name>.yaml` | what is claimed, and the file and run each number rests on (DAPPER) | you |
 | `shared/evidence.json` | what the review page reads | `make evidence`, from the two above |
 
-The guides for them are plain Markdown: https://sanitism.dev/llms.txt lists
-every page. Read its Pipelines page before writing or running a pipeline, and its
-Accounts page before touching an account.
+The longer guides are plain Markdown: https://sanitism.dev/llms.txt lists them.
 
 How to work on each side is in that tool's agent skill, installed at this
 root: `.claude/skills/document-sanity/` and

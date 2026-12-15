@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 390" width="640" height="390" role="img"><title>A claim and its evidence</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#566175" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2563a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#9aa8bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="640" height="390" fill="#fff"/>
+<rect x="20" y="20" width="362" height="350" rx="14" fill="#172033" stroke="#172033" stroke-width="1.5" />
+<text x="42" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#9aa8bd" text-anchor="start" font-weight="400" >Claim</text>
+<text x="42" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#e6eaf0" text-anchor="start" font-weight="400" >Surviving seedlings under blue light</text><text x="42" y="105" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#e6eaf0" text-anchor="start" font-weight="400" >were on average taller than those</text><text x="42" y="130" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#e6eaf0" text-anchor="start" font-weight="400" >under white light.</text>
+<path d="M42 146H360" stroke="#33405a"/>
+<text x="42" y="172" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#9aa8bd" text-anchor="start" font-weight="400" >Scope</text>
+<text x="42" y="196" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#e6eaf0" text-anchor="start" font-weight="400" >Seedlings alive after three weeks</text>
+<path d="M42 216H360" stroke="#33405a"/>
+<text x="42" y="242" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#9aa8bd" text-anchor="start" font-weight="400" >Assumption</text>
+<text x="42" y="266" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#e6eaf0" text-anchor="start" font-weight="400" >The two trays, one per light, were</text><text x="42" y="289" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#e6eaf0" text-anchor="start" font-weight="400" >alike apart from the light</text>
+<path d="M42 312H360" stroke="#33405a"/>
+<text x="42" y="342" font-family="Georgia, 'Times New Roman', serif" font-size="15" fill="#9aa8bd" text-anchor="start" font-weight="400" >Value</text>
+<rect x="96" y="326" width="48" height="24" rx="3" fill="#ffe14d"/><text x="120" y="343" font-family="Georgia, 'Times New Roman', serif" font-size="19" fill="#172033" text-anchor="middle" font-weight="400" >2.88</text>
+<text x="150" y="343" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#e6eaf0" text-anchor="start" font-weight="400" >cm</text>
+<path d="M382 337C430 337 400 72 440 72" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#b)" />
+<path d="M448 30H606L620 44V114H448Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M606 30V44H620" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="462" y="58" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#172033" text-anchor="start" font-weight="400" >Table</text>
+<text x="462" y="80" font-family="Menlo, Consolas, monospace" font-size="13" fill="#566175" text-anchor="start" font-weight="400" >light_comparison</text>
+<text x="462" y="99" font-family="Menlo, Consolas, monospace" font-size="13" fill="#566175" text-anchor="start" font-weight="400" >row 2, column 2</text>
+<path d="M534 118V158" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#b)" />
+<rect x="448" y="166" width="172" height="84" rx="8" fill="#eef2f7" stroke="#2563a8" stroke-width="1.5" />
+<text x="462" y="194" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#172033" text-anchor="start" font-weight="400" >Pipeline run</text>
+<text x="462" y="216" font-family="Menlo, Consolas, monospace" font-size="13" fill="#566175" text-anchor="start" font-weight="400" >light-height</text>
+<text x="462" y="235" font-family="Menlo, Consolas, monospace" font-size="13" fill="#566175" text-anchor="start" font-weight="400" >2026-12-15-a</text>
+<path d="M534 254V294" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#b)" />
+<path d="M448 302H606L620 316V366H448Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M606 302V316H620" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="462" y="330" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#172033" text-anchor="start" font-weight="400" >Your data</text>
+<text x="462" y="352" font-family="Menlo, Consolas, monospace" font-size="13" fill="#566175" text-anchor="start" font-weight="400" >seedlings.csv</text>
+</svg>

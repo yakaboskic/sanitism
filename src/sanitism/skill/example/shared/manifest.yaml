@@ -1,0 +1,15 @@
+# What the paper and the talks both quote. The names are the account's score names.
+variables:
+  blue_minus_white_cm:
+    value: 2.88
+    format: ".2f"
+  blue_minus_white_ci_low_cm:
+    value: 1.32
+    format: ".2f"
+  blue_minus_white_ci_high_cm:
+    value: 4.44
+    format: ".2f"
+
+figures:
+  height_by_light:            # shared/figures/height_by_light/height_by_light.png
+    width: "0.7\\textwidth"

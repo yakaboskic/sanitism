@@ -678,6 +678,29 @@ def test_lint_a_broken_value_locator(project: Path, capsys):
     assert "not '14'" in out
 
 
+def test_lint_a_score_that_is_not_the_number_in_the_file(project: Path, capsys):
+    account = next((project / "accounts").rglob("*.yaml"))
+    text = account.read_text()
+    assert text.count("value: 14\n") == 1
+    account.write_text(text.replace("value: 14\n", "value: 15\n"))
+    assert main(["accounts", "lint", "--root", str(project)]) == 1
+    assert "the score says 15, its place in the file says '14'" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("value, texts, severity", [
+    (2.88, ["2.88"], None), (2.9, ["2.88"], None), (2.8, ["2.88"], "error"), (12453, ["12,453"], None),
+    (0.00062, ["6.2e-4"], None), (0.41, ["41%"], None), (41, ["41%"], None), (5, ["n/a"], None),
+    (3, ["1", "2"], "warning"), (2, ["1", "2"], None)])
+def test_a_score_may_be_rounded_but_not_stale(value, texts, severity):
+    from sanitism.accounts import Account, stale_scores
+
+    acc = object.__new__(Account)
+    acc.records = {f"loc{i}": ("ValueLocator", {"value_text": t}) for i, t in enumerate(texts)}
+    acc.records["score"] = ("ClaimScore", {"value": value, "value_locators": [f"loc{i}" for i in range(len(texts))]})
+    acc.order, acc.handle = list(acc.records), str
+    assert [f.severity for f in stale_scores(acc)] == ([severity] if severity else [])
+
+
 def test_lint_a_duplicated_score_name(project: Path, capsys):
     edit_account(project, "name: plants_short", "name: plants_total")
     assert main(["accounts", "lint", "--root", str(project)]) == 1

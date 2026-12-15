@@ -518,7 +518,7 @@ wheels = [
 
 [[package]]
 name = "document-sanity"
-version = "0.4.0"
+version = "0.4.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "coolname" },
@@ -529,9 +529,9 @@ dependencies = [
     { name = "pillow", version = "13.0.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
     { name = "pyyaml" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/22/69/c121179d661643c2512dacb2efdc95500147139f5ff463e2efb74bf97541/document_sanity-0.4.0.tar.gz", hash = "sha256:00c6f2b3be323f2431a3fa5db0045c940e5d2eb016b8dc0e297aa68c9770bae3", size = 545880 }
+sdist = { url = "https://files.pythonhosted.org/packages/a9/fc/f24c13d5278bcd8a6c77a263e76cbf383c2be48cfec581cedfeae6e5ed46/document_sanity-0.4.1.tar.gz", hash = "sha256:73fec663622ff04360016923d15552c4d05e6d032e3c30a9a3cc842d2aa94e83", size = 548857 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0f/69/e0db454a3b0f1d39ed1155b0db3d5d0b551ddbd91c280a428d1d6007aee6/document_sanity-0.4.0-py3-none-any.whl", hash = "sha256:8c28bd87682c0568c57a2ca56db18ca2d16f4d8e230357d668481fec713fbf34", size = 454706 },
+    { url = "https://files.pythonhosted.org/packages/58/3a/0ce51841bd94a6ec4ff82fe5c4c0054307959b05cd39e3b74d05a8687b34/document_sanity-0.4.1-py3-none-any.whl", hash = "sha256:4b2eb1d7937ee06ffeaaa6104d6af7fa76983914b91f36b2067b137168cc0c04", size = 455821 },
 ]
 
 [[package]]
@@ -1066,6 +1066,18 @@ wheels = [
 ]
 
 [[package]]
+name = "markdown-it-py"
+version = "4.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mdurl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/16/fc/cee2c45553c9a9bf77d8b0c391560c556d7ed756b1f0bb35eb5d48db09ea/markdown_it_py-4.3.0.tar.gz", hash = "sha256:91a58fa5b72c71a40cf7177250fd767480d7a2bb3ac426ccfb76fb90305fdaaa", size = 242701 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c9/31/5f0ac2f1a1c67423c995c731a11cd4ad05d081a2be969d74f868bdb9cc70/markdown_it_py-4.3.0-py3-none-any.whl", hash = "sha256:7aa1511a46c39138de78d9eba92ce47e63124d8003fc98b3a351909e04239efa", size = 96951 },
+]
+
+[[package]]
 name = "markupsafe"
 version = "3.0.4"
 source = { registry = "https://pypi.org/simple" }
@@ -1206,6 +1218,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/81/99/157e10966b033b363aeda5263e82596ee232a0b1d082fdbf90aa417ff083/markupsafe-3.0.4-cp315-cp315t-win32.whl", hash = "sha256:e49fb0d1ce92cfa0cb198cc5b1b11cdf9d0638658e2a2db2687e39db7c87fc78", size = 14300 },
     { url = "https://files.pythonhosted.org/packages/33/05/55884815414c9706a23deca150b72c25a62109e65b0b6ce232077802c719/markupsafe-3.0.4-cp315-cp315t-win_amd64.whl", hash = "sha256:4f6e0852a0283b1b1fd776eeb7b766a5f440b3e2bd31ab51af3b400585f3965c", size = 14522 },
     { url = "https://files.pythonhosted.org/packages/92/f9/ecbde7149e95b8a0f18e16d5d747f7dc06049d5da2e4f77f6f5e4a1f46a8/markupsafe-3.0.4-cp315-cp315t-win_arm64.whl", hash = "sha256:39dbacefc411633db5b4378b066a9aca70a3d7e2922c9e578d825f844026eeba", size = 14417 },
+]
+
+[[package]]
+name = "mdurl"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz", hash = "sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba", size = 8729 }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979 },
 ]
 
 [[package]]
@@ -2643,7 +2664,7 @@ wheels = [
 
 [[package]]
 name = "sanitism"
-version = "0.2.0"
+version = "0.3.0"
 source = { editable = "." }
 dependencies = [
     { name = "document-sanity" },
@@ -2656,13 +2677,19 @@ dependencies = [
 dev = [
     { name = "dapper-model", extra = ["lint"] },
     { name = "jsonschema" },
+    { name = "markdown-it-py" },
     { name = "openpyxl" },
     { name = "pytest" },
+    { name = "pyyaml" },
+]
+docs = [
+    { name = "markdown-it-py" },
+    { name = "pyyaml" },
 ]
 
 [package.metadata]
 requires-dist = [
-    { name = "document-sanity", specifier = ">=0.4.0,<0.5" },
+    { name = "document-sanity", specifier = ">=0.4.1,<0.5" },
     { name = "presentation-sanity", specifier = ">=0.5.0,<0.6" },
     { name = "pyyaml", specifier = ">=6.0" },
     { name = "tomlkit", specifier = ">=0.12" },
@@ -2672,8 +2699,14 @@ requires-dist = [
 dev = [
     { name = "dapper-model", extras = ["lint"], git = "https://github.com/broadinstitute/dapper?rev=0.3.4" },
     { name = "jsonschema", specifier = ">=4" },
+    { name = "markdown-it-py", specifier = ">=3" },
     { name = "openpyxl", specifier = ">=3.1" },
     { name = "pytest", specifier = ">=8" },
+    { name = "pyyaml", specifier = ">=6.0" },
+]
+docs = [
+    { name = "markdown-it-py", specifier = ">=3" },
+    { name = "pyyaml", specifier = ">=6.0" },
 ]
 
 [[package]]

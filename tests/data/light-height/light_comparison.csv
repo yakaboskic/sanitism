@@ -1,0 +1,7 @@
+quantity,value
+difference_cm,2.88
+ci_low_cm,1.32
+ci_high_cm,4.44
+t,3.75
+df,35.9
+p_value,0.00062

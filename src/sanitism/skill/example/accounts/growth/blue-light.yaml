@@ -1,0 +1,165 @@
+# What we claim about seedling height under blue light, and what it rests on.
+# Checksums, sizes and code_version are copied from the run record.
+files:
+- id: urn:draft:file-measurements
+  filename: seedlings.csv
+  sha256: 9c9e83d796198bbc822e3d2405bdfb7d1b0b9ee6b3d32f9f84d848ad69195eb7
+  size_in_bytes: 592
+  location: data/seedlings.csv
+  description: Height of each seedling after three weeks, as measured. The two blank heights are seedlings that died before week three.
+- id: urn:draft:file-groups
+  filename: light_groups.csv
+  sha256: fecfda192977feb3185d464e9fc5156efc84634c904de8d2669ada89b6ae84b5
+  size_in_bytes: 85
+  location: shared/tables/light_groups.csv
+  description: Seedlings measured and not measured, mean height and standard deviation, per light.
+- id: urn:draft:file-comparison
+  filename: light_comparison.csv
+  sha256: ce09b3a66700cf82d9c5adb12a6782b62b9b035dba08facd43ca61fe714888b1
+  size_in_bytes: 96
+  location: shared/tables/light_comparison.csv
+  description: Difference in mean height, blue minus white, with its confidence interval and test.
+- id: urn:draft:file-figure
+  filename: height_by_light.png
+  sha256: 3144a624319bb5bb086b2e9d743f701a1c1e5ae5c6289f89b2faf56a89da386f
+  size_in_bytes: 64306
+  location: shared/figures/height_by_light/height_by_light.png
+  description: Height of every measured seedling per light, with group means and 95% confidence intervals.
+- id: urn:draft:file-workflow
+  filename: workflow.cwl
+  sha256: 1bd41ecc181181016e59b20d08b758a438ef21cb4814e4a427b11ee689cc277b
+  size_in_bytes: 567
+  location: pipelines/light-height/workflow.cwl
+
+# The pipeline, the run, and which files it read and wrote.
+pipelines:
+- id: urn:draft:pipe
+  name: Seedling height under white and blue light
+  definition: urn:draft:file-workflow
+  workflow_language: EDAM:format_3857    # CWL
+  language_version: v1.2
+  code_version: 5f2fa1c3cc13df1420e0920bc017cbfeac5b68f7
+  origin: AUTHORS
+activities:
+- id: urn:draft:run
+  name: Run light-height
+  pipeline: urn:draft:pipe
+  code_version: 5f2fa1c3cc13df1420e0920bc017cbfeac5b68f7
+  software_name: toil-cwl-runner
+  software_version: 9.6.0
+  command: toil-cwl-runner pipelines/light-height/workflow.cwl pipelines/light-height/jobs/all.yml
+- id: urn:draft:record
+  name: Authoring of the blue-light account
+used_edges:
+- subject: urn:draft:run
+  predicate: prov:used
+  object: urn:draft:file-measurements
+  port: measurements
+- subject: urn:draft:record
+  predicate: prov:used
+  object: urn:draft:file-comparison
+- subject: urn:draft:record
+  predicate: prov:used
+  object: urn:draft:file-groups
+was_generated_by_edges:
+- subject: urn:draft:file-groups
+  predicate: prov:wasGeneratedBy
+  object: urn:draft:run
+  port: groups
+- subject: urn:draft:file-comparison
+  predicate: prov:wasGeneratedBy
+  object: urn:draft:run
+  port: comparison
+- subject: urn:draft:file-figure
+  predicate: prov:wasGeneratedBy
+  object: urn:draft:run
+  port: figure
+
+# Where each number is, to the byte (from `dapper locate_in_data`).
+value_locators:
+- id: urn:draft:loc-blue-minus-white-cm
+  file: urn:draft:file-comparison
+  value_text: '2.88'
+  byte_start: 29
+  byte_length: 4
+  selector: cell=2,2
+  media_type: text/csv
+- id: urn:draft:loc-blue-minus-white-ci-low-cm
+  file: urn:draft:file-comparison
+  value_text: '1.32'
+  byte_start: 44
+  byte_length: 4
+  selector: cell=3,2
+  media_type: text/csv
+- id: urn:draft:loc-blue-minus-white-ci-high-cm
+  file: urn:draft:file-comparison
+  value_text: '4.44'
+  byte_start: 60
+  byte_length: 4
+  selector: cell=4,2
+  media_type: text/csv
+
+# What is claimed. `scope` says for what it holds.
+propositions:
+- id: urn:draft:prop-taller
+  statement: After three weeks, the surviving seedlings grown under blue light were on average taller than the surviving seedlings grown under white light.
+  scope: Seedlings alive three weeks after the start, under blue or white light.
+  proposition_kind: RESULT
+
+# Its numbers. A score's name is the name the paper uses.
+claim_scores:
+- id: urn:draft:score-blue-minus-white-cm
+  name: blue_minus_white_cm
+  score_kind: EFFECT_ESTIMATE
+  value: 2.88
+  metric: difference_cm
+  unit: cm
+  interpretation: 'Mean height under blue light minus mean height under white light.'
+  interval_lower: 1.32
+  interval_upper: 4.44
+  interval_type: 95% confidence interval
+  interval_kind: CONFIDENCE_INTERVAL
+  p_value: 0.00062
+  statistical_test: two-sided Welch t-test
+  value_locators: [urn:draft:loc-blue-minus-white-cm]
+- id: urn:draft:score-blue-minus-white-ci-low-cm
+  name: blue_minus_white_ci_low_cm
+  score_kind: EFFECT_ESTIMATE
+  value: 1.32
+  metric: ci_low_cm
+  unit: cm
+  interpretation: 'Lower end of the 95% confidence interval of the difference in mean height.'
+  value_locators: [urn:draft:loc-blue-minus-white-ci-low-cm]
+- id: urn:draft:score-blue-minus-white-ci-high-cm
+  name: blue_minus_white_ci_high_cm
+  score_kind: EFFECT_ESTIMATE
+  value: 4.44
+  metric: ci_high_cm
+  unit: cm
+  interpretation: 'Upper end of the 95% confidence interval of the difference in mean height.'
+  value_locators: [urn:draft:loc-blue-minus-white-ci-high-cm]
+
+# The claim: the statement, its numbers, its file, and who makes it.
+claims:
+- id: urn:draft:claim-taller
+  proposition: urn:draft:prop-taller
+  has_score:
+  - urn:draft:score-blue-minus-white-cm
+  - urn:draft:score-blue-minus-white-ci-low-cm
+  - urn:draft:score-blue-minus-white-ci-high-cm
+  was_generated_by: urn:draft:run
+  was_attributed_to: ['orcid:0000-0002-1825-0097']  # an example; use your own
+  was_derived_from: [urn:draft:file-comparison]
+  source_locator: quantity=difference_cm
+
+# The account. `assumptions` are taken as given, and not tested here.
+scientific_accounts:
+- id: urn:draft:account
+  name: Seedling height under blue light
+  account_kind: REPORT
+  component_claims: [urn:draft:claim-taller]
+  was_generated_by: urn:draft:record
+  was_attributed_to: ['orcid:0000-0002-1825-0097']
+  context: Seedlings were assigned at random to blue or white light, one tray per light, and measured once, after three weeks. Seedlings that died before then have no height and are left out. The trays are assumed to be alike apart from the light.
+  assumptions:
+  - The two trays, one per light, were alike apart from the light.

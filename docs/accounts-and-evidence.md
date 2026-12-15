@@ -185,7 +185,7 @@ Every object has `kind` and `id` (the minted id). Five kinds carry more.
 
 | Field | |
 |---|---|
-| `name`, `context`, `account_kind` | From the account record. |
+| `name`, `context`, `assumptions`, `account_kind` | From the account record. `assumptions` is a list. |
 | `claims` | Handles of its claims. |
 
 **`claim`**
@@ -195,6 +195,7 @@ Every object has `kind` and `id` (the minted id). Five kinds carry more.
 | `account` | Handle of the account that holds it. |
 | `statement` | The claim's own statement, or its proposition's when it has none. |
 | `proposition` | The proposition's statement. |
+| `scope` | The proposition's scope: what the claim holds for. |
 | `scores` | A list. Each: `name`, `value`, `unit`, `score_kind`, `interpretation`, and `located`. |
 | `scores[].located` | A list. Each: `file` (handle), `selector`, `text`, `byte_start`, `byte_length`. Where the value is read in a file. |
 | `derived_from` | Handles of the files the claim rests on. |
@@ -294,6 +295,8 @@ sanitism accounts export  [--out FILE] [--check] [--root DIR]
   - DAPPER's `scientific-account` profile and its identity check;
   - every value locator, against the file's bytes when they are here (a file that is not here is
     reported as not checked, not as an error);
+  - every score's `value` is the number at the place it names, to the decimals the score states (a
+    warning when the score names several places and matches none);
   - every file an account says a run wrote or read is in a run record with that SHA-256;
   - every `repo:` location exists and has the recorded SHA-256, and no location points outside
     the project;

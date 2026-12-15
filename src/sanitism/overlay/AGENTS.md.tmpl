@@ -8,6 +8,19 @@ This repository holds one piece of work and everything written about it.
 | `present/` | talks and posts: `manifest.yaml` + `presentations/<id>/` → Slidev decks, VitePress blogs | presentation-sanity; its ROOT is `present/` |
 | `shared/` | `manifest.yaml`, `figures/`, `tables/`: what both sides quote | imported by the manifests on both sides |
 
+**The user has data or a question? Start with the sanitism skill**
+(`.claude/skills/sanitism/SKILL.md`, also under `.agents/skills/`). It goes from
+the data through a CWL pipeline to a claim the paper can cite, and creates these
+on the way:
+
+| Folder | What it is | Who writes it |
+|---|---|---|
+| `pipelines/<name>/` | a CWL workflow, its `tools/`, `scripts/` and `jobs/` | you; `runs/*.yaml` is written by `sanitism runs record` |
+| `accounts/<area>/<name>.yaml` | what is claimed, and the file and run each number rests on (DAPPER) | you |
+| `shared/evidence.json` | what the review page reads | `make evidence`, from the two above |
+
+The longer guides are plain Markdown: https://sanitism.dev/llms.txt lists them.
+
 How to work on each side is in that tool's agent skill, installed at this
 root: `.claude/skills/document-sanity/` and
 `.claude/skills/presentation-sanity/` (also under `.agents/skills/`). Start
@@ -28,10 +41,15 @@ root**, and `init` is never the answer in this repository.
   locally, move the definition to `shared/` and delete the local one. A name
   defined in both places is a build error by design. Never retype a number.
 - **Never invent provenance.** `source`, `data`, `command` and `updated` say
-  where a value came from. Leave them out rather than guess.
+  where a value came from. Leave them out rather than guess. The same goes for
+  checksums, byte offsets, claims and `\dapper{}` handles: copy them from the
+  run record, `uv run dapper locate_in_data` and `shared/evidence.json`.
+- **Never edit a generated file**: `pipelines/*/runs/*.yaml`,
+  `shared/evidence.json`, anything under `docs/out/` or `site/`.
 - **One environment.** Python packages go in the root `pyproject.toml`
   (`uv add` at the root); `uv sync` at the root installs both tools.
-- **`make check` before you say done.** It runs both tools' checks.
+- **`make check` before you say done.** It runs both tools' checks. With an
+  `accounts/` folder, run `make evidence` first.
 - Each folder's own `AGENTS.md` or `README.md` has that side's ground rules;
   they apply inside it.
 

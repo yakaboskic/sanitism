@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 250" width="640" height="250" role="img"><title>Small data in the repository, large data outside it</title><defs><marker id="m" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#566175" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#2563a8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="l" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#9aa8bd" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="640" height="250" fill="#fff"/>
+<rect x="24" y="30" width="270" height="190" rx="12" fill="#fff" stroke="#172033" stroke-width="2" />
+<text x="44" y="62" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#172033" text-anchor="start" font-weight="400" >Your repository</text>
+<path d="M44 84H134L148 98V142H44Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M134 84V98H148" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="96" y="118" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >small.csv</text>
+<path d="M168 84H258L272 98V142H168Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M258 84V98H272" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="220" y="110" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >run</text>
+<text x="220" y="129" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >record</text>
+<text x="44" y="176" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#566175" text-anchor="start" font-weight="400" >holds small files, and the</text>
+<text x="44" y="198" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#566175" text-anchor="start" font-weight="400" >fingerprint of large ones</text>
+<path d="M276 113H400" fill="none" stroke="#2563a8" stroke-width="2.5" stroke-linecap="round" marker-end="url(#b)" />
+<text x="340" y="100" font-family="Menlo, Consolas, monospace" font-size="14" fill="#2563a8" text-anchor="middle" font-weight="400" >SHA-256</text>
+<rect x="410" y="30" width="206" height="190" rx="12" fill="#eef2f7" stroke="#c3cedb" stroke-width="1.5" />
+<text x="430" y="62" font-family="Georgia, 'Times New Roman', serif" font-size="18" fill="#172033" text-anchor="start" font-weight="400" >Lab storage</text>
+<path d="M430 84H566L580 98V142H430Z" fill="#fff" stroke="#c3cedb" stroke-width="1.5"/><path d="M566 84V98H580" fill="none" stroke="#c3cedb" stroke-width="1.5"/>
+<text x="505" y="118" font-family="Menlo, Consolas, monospace" font-size="14" fill="#172033" text-anchor="middle" font-weight="400" >cohort.tsv</text>
+<text x="430" y="176" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#566175" text-anchor="start" font-weight="400" >large or private files</text>
+<text x="430" y="198" font-family="Georgia, 'Times New Roman', serif" font-size="16" fill="#566175" text-anchor="start" font-weight="400" >stay where they are</text>
+</svg>

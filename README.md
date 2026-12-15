@@ -1,15 +1,24 @@
 # sanitism
 
-One repository for a paper, its talks and the numbers they share.
-`uvx sanitism init` sets up
-[document-sanity](https://github.com/yakaboskic/document-sanity) and
-[presentation-sanity](https://github.com/yakaboskic/presentation-sanity) side
-by side, with a shared manifest both import from.
-
 Built for autists to communicate their work, sanely.
 
-This repository holds two things: the `sanitism` package (`src/sanitism/`)
-and the landing page at [sanitism.dev](https://sanitism.dev) (`site/`).
+A lot of research communication is bookkeeping. We do it for you, so you can
+focus on the storytelling. Your AI agent writes the pipelines that produce your
+results and records each claim with its scope and evidence. You place the claims
+in your papers and talks.
+
+![Data becomes a pipeline, the pipeline supports a claim, and the claim goes into the story.](site/figures/story.svg)
+
+```bash
+uvx sanitism init my-project --git
+```
+
+Then put your data in `data/`, open your agent there and ask it a question:
+[Getting started](https://sanitism.dev/docs/getting-started.html).
+
+This repository holds three things: the `sanitism` package (`src/sanitism/`),
+the documentation (`docs/`, Markdown) and the landing page at
+[sanitism.dev](https://sanitism.dev) (`site/`).
 
 ## `uvx sanitism init`
 
@@ -27,7 +36,7 @@ my-project/
 ├── pyproject.toml   a uv workspace: one environment, one lock
 ├── Makefile         install, check, site, shortcuts into each side
 ├── README.md  AGENTS.md
-└── .claude/skills/  .agents/skills/    both tools' agent skills
+└── .claude/skills/  .agents/skills/    the agent skills: sanitism and both tools
 ```
 
 `init` is not a third template. It runs `document-sanity init` into `docs/`
@@ -102,11 +111,27 @@ publishing. That needs a one-time setup on pypi.org: a trusted publisher for
 project `sanitism`, repository `yakaboskic/sanitism`, workflow `release.yml`,
 environment `pypi`.
 
-## The landing page
+## The website
 
-`site/` is published to GitHub Pages by
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to
-`main`. The custom domain is set in the repo's Pages settings, so no `CNAME`
+`scripts/build_docs.py` puts the landing page (`site/`) and the documentation
+(`docs/*.md`) together in `_site/`. Look at it before you push:
+
+```bash
+uv run python scripts/build_docs.py --serve    # http://127.0.0.1:8000
+```
+
+Every page leads with a picture and what to ask the agent. Keep them short;
+details belong in the reference pages. To add a page, write `docs/<page>.md` and list it in `docs/nav.yaml`. Link to
+other pages as `page.md#heading`, which works on GitHub as well; a link that
+leads nowhere stops the build. Each page is also published as Markdown, with
+`/llms.txt` and `/llms-full.txt`, for agents. A picture
+`NAME-tall` next to `NAME` is used on phones, without a mention in the page.
+The example that the docs
+and the agent skill use is `src/sanitism/skill/example/`; a test records and
+checks it.
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds and
+publishes it on every push to `main`. The custom domain is set in the repo's Pages settings, so no `CNAME`
 file is needed.
 
 ## Sources for the visuals
@@ -116,14 +141,17 @@ this repo. Edit the source, then re-export:
 
 | Output in `site/` | Source | How to rebuild |
 |---|---|---|
-| `figures/*.svg` | `figures/*.drawio` | open in draw.io, or `draw.io -x -f svg -b 16 -o site/figures/NAME.svg figures/NAME.drawio` |
-| `media/one-number.mp4` and `-poster.jpg` | `media/scenes/one_number.py` (manim, no LaTeX needed) | see below |
-| `shots/*.jpg` | the live demos and the template repo on GitHub | headless Chrome at 2x, cropped and saved as JPEG |
+| `figures/`: `story`, `pipeline`, `claim`, `share`, `copies`, `source`, `data`, `change`, each with a `-tall` drawing for phones | `figures/draw.py` | `python3 figures/draw.py` |
+| `shots/review-page-tall.jpg`, for phones | `shots/review-page.jpg` | its evidence panel, cropped |
+| `figures/seedlings.png`, `shots/review-page.jpg`, `shots/slide.jpg` | the example project, done by an agent from made-up data | its pipeline; the pages it built, in a browser |
+| `figures/*-pipeline.svg`, `figures/two-ways-in.svg` (the tools' READMEs show them) | `figures/*.drawio` | open in draw.io, or `draw.io -x -f svg -b 16 -o site/figures/NAME.svg figures/NAME.drawio` |
+| `media/one-number.mp4` and `-poster.jpg` (no longer on the page) | `media/scenes/one_number.py` (manim, no LaTeX needed) | see below |
+| the other `shots/*.jpg` (the tools' READMEs show them) | the live demos and the template repo on GitHub | headless Chrome at 2x, cropped and saved as JPEG |
 
 The figures use only system fonts (Georgia, Menlo), so they render the same
 on this page and in a GitHub README.
 
-Rendering the hero video (any environment with manim and ffmpeg):
+Rendering the video (any environment with manim and ffmpeg):
 
 ```bash
 manim -qh --fps 30 media/scenes/one_number.py OneNumber
@@ -132,6 +160,3 @@ ffmpeg -i media/videos/one_number/1080p30/OneNumber.mp4 -c:v libx264 -crf 25 -pr
 ffmpeg -ss 6.6 -i media/videos/one_number/1080p30/OneNumber.mp4 -frames:v 1 -q:v 3 \
   site/media/one-number-poster.jpg
 ```
-
-The highlighted numbers on the page (the files `init` writes, the test counts)
-carry their provenance in `data-*` attributes; update them with each release.

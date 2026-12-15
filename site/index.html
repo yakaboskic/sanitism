@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanitism</title>
-<meta name="description" content="Built for autists to communicate their work, sanely. uvx sanitism init sets up one repository for a paper, its talks and the numbers they share, with every number traced to the script that made it.">
+<meta name="description" content="A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling. An AI agent writes the pipelines that produce your results and records each claim with its scope and evidence.">
 <meta property="og:title" content="Sanitism">
-<meta property="og:description" content="Built for autists to communicate their work, sanely.">
-<meta property="og:image" content="https://sanitism.dev/media/one-number-poster.jpg">
+<meta property="og:description" content="A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling.">
+<meta property="og:image" content="https://sanitism.dev/shots/review-page.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='5' y='17' width='22' height='8' fill='%23ffe14d'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23ffffff'%3Es%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +24,7 @@
     --rule: #d6dde6;
     --thread: #2563a8;     /* ballpoint blue: links, markdown markers */
     --marker: #ffe14d;     /* highlighter: a number that knows its source */
-    --canvas: #172033;     /* the reel and the terminal */
+    --canvas: #172033;     /* the terminal and the claim band */
     --canvas-ink: #e6eaf0;
     --canvas-muted: #8d9ab0;
     --serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
@@ -54,29 +54,21 @@
     --canvas: #172033;
   }
 
+
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font: 400 1.1875rem/1.62 var(--serif);
-    font-optical-sizing: auto;
-  }
-  img, video { display: block; max-width: 100%; height: auto; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.1875rem/1.5 var(--serif); font-optical-sizing: auto; }
+  img { display: block; max-width: 100%; height: auto; }
   a { color: var(--thread); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
   a:hover { text-decoration-thickness: 2px; }
   :focus-visible { outline: 2px solid var(--thread); outline-offset: 3px; border-radius: 3px; }
-  code, kbd, pre { font-family: var(--mono); }
-  p code { font-size: 0.84em; background: var(--source); padding: 0.08em 0.32em; border-radius: 4px; }
-
+  code, pre { font-family: var(--mono); }
+  mark { color: #172033; background: var(--marker); padding: 0.02em 0.16em; border-radius: 3px; }
   .wrap { max-width: 80rem; margin: 0 auto; padding: 0 16px; }
   @media (min-width: 760px) { .wrap { padding: 0 40px; } }
   @media (min-width: 1100px) { .wrap { padding: 0 64px; } }
+  h1, h2, h3 { font-weight: 500; letter-spacing: -0.012em; text-wrap: balance; }
 
-  h1, h2, h3 { font-weight: 500; letter-spacing: -0.012em; }
-
-  /* header */
   .top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 22px 0; }
   .brand { font: 600 1.25rem/1 var(--serif); color: var(--ink); text-decoration: none; }
   .brand span { color: #172033; background: linear-gradient(transparent 8%, var(--marker) 8%, var(--marker) 94%, transparent 94%); padding: 0 0.16em; border-radius: 2px; }
@@ -101,16 +93,85 @@
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .menu li a:hover { background: #eef2f7; } }
   .top nav a { color: var(--muted); text-decoration: none; }
   .top nav a:hover { color: var(--ink); }
-  @media (max-width: 860px) { .top nav a.opt { display: none; } }
+  .menu li a, .top .menu li a { color: #172033; }
+  @media (max-width: 640px) { .top nav a.opt { display: none; } }
 
-  /* hero */
-  .hero { padding: 40px 0 28px; }
-  h1 {
-    font-size: clamp(2.5rem, 4.4vw, 4.4rem);
-    line-height: 1.06;
-    margin: 0 0 24px;
-    text-wrap: pretty;
-  }
+  /* hero: the line, then one number followed from the data to the page */
+  .hero { padding: 32px 0 0; }
+  h1 { font-size: clamp(2.5rem, 4.4vw, 4.2rem); line-height: 1.06; margin: 0 0 24px; }
+  .promise { font-size: clamp(1.5rem, 2.5vw, 2.1rem); line-height: 1.2; font-weight: 500; margin: 0 0 12px; text-wrap: balance; }
+  .lede { font-size: 1.25rem; line-height: 1.42; color: var(--muted); max-width: 40rem; margin: 0 0 28px; text-wrap: pretty; }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-block; padding: 11px 20px; border-radius: 999px; font: 500 1.05rem/1.2 var(--serif); text-decoration: none; border: 1.5px solid var(--ink); color: var(--ink); }
+  .btn.primary, .btn:hover { background: var(--ink); color: var(--paper); }
+
+  .follow { position: relative; margin: 56px 0 0; display: grid; gap: 40px; align-items: start; }
+  @media (min-width: 900px) { .follow { grid-template-columns: 1.02fr 1fr 1.02fr; gap: 64px; } }
+  .follow > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; overflow: visible; }
+  .follow path { fill: none; stroke: var(--thread); stroke-width: 2.5; stroke-linecap: round; }
+  .follow circle { fill: var(--thread); }
+  .stop { min-width: 0; margin: 0; }
+  .stop figcaption { margin: 0 0 10px; font-size: 1.1rem; font-weight: 500; }
+  .page { background: var(--sheet); color: #172033; border: 1px solid var(--rule); border-radius: 4px; }
+  .plot { padding: 12px; }
+  .plot .from { margin: 0; padding: 2px 2px 10px; font-size: 1.02rem; color: #4a5568; }
+  .readout { margin: 0; padding: 10px 2px 4px; font-size: 1.15rem; text-align: right; }
+  .card { background: var(--canvas); color: var(--canvas-ink); border-radius: 14px; padding: 22px 24px; }
+  .card .value { margin: 0 0 10px; font-size: 1.9rem; line-height: 1.2; }
+  .card .says { font-size: 1.32rem; line-height: 1.32; margin: 0 0 16px; text-wrap: pretty; }
+  .card dl { margin: 0; display: grid; gap: 10px; font-size: 1.02rem; line-height: 1.35; }
+  .card dt { color: var(--canvas-muted); }
+  .card dd { margin: 0; }
+  .card div { border-top: 1px solid #33405a; padding-top: 10px; }
+  .outs { display: grid; gap: 22px; }
+  .paper-bit { padding: 22px 24px; font-size: 1.05rem; line-height: 1.5; }
+  .paper-bit strong { display: block; font-weight: 600; font-size: 1.2rem; margin-bottom: 4px; }
+  .paper-bit p { margin: 0; }
+  .slide-bit { aspect-ratio: 16 / 9; padding: 0; overflow: hidden; display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; }
+  .slide-bit p { margin: 0; padding-left: 22px; font-size: 1.35rem; line-height: 1.15; font-weight: 500; }
+  .slide-bit img { max-height: 100%; padding: 10px; }
+
+  section { padding: 104px 0 0; }
+  h2 { font-size: clamp(2rem, 3.8vw, 3rem); line-height: 1.08; margin: 0 0 14px; max-width: 18em; }
+  .sub { margin: 0; max-width: 38rem; font-size: 1.25rem; line-height: 1.42; color: var(--muted); text-wrap: pretty; }
+  h3 { font-size: 1.75rem; line-height: 1.15; margin: 0 0 10px; }
+
+  /* the story: one row per step, picture first in size */
+  .steps { list-style: none; margin: 56px 0 0; padding: 0; display: grid; gap: 72px; counter-reset: step; }
+  .step { display: grid; gap: 22px; align-items: center; counter-increment: step; }
+  .step > * { min-width: 0; }
+  .step p { margin: 0; max-width: 28rem; text-wrap: pretty; }
+  .step h3::before { content: counter(step) ". "; color: var(--muted); }
+  @media (min-width: 900px) { .step { grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 64px; } }
+  .pic { margin: 0; }
+  .pic img { width: 100%; border-radius: 10px; border: 1px solid var(--rule); background: #fff; }
+  .pic figcaption { margin-top: 8px; font-size: 1.05rem; color: var(--muted); }
+  .pair { display: grid; gap: 24px; align-items: start; }
+  @media (min-width: 900px) { .step.wide { grid-template-columns: minmax(0, 1fr); gap: 26px; } .step.wide p { max-width: 40rem; } .pair { grid-template-columns: 1.36fr 1fr; } }
+
+  .chat { background: var(--source); border-radius: 14px; padding: 22px; display: grid; gap: 12px; }
+  .chat p { max-width: 34rem; padding: 11px 16px; border-radius: 14px; line-height: 1.42; }
+  .chat .you { justify-self: end; background: var(--thread); color: #fff; border-bottom-right-radius: 3px; }
+  .chat .agent { justify-self: start; background: var(--sheet); color: #172033; border-bottom-left-radius: 3px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chat .you { background: #2563a8; } }
+  .small { font-size: 1rem; color: var(--muted); margin: 18px 0 0; }
+
+  /* the claim as the source */
+  .turn { display: grid; gap: 28px; margin-top: 40px; }
+  @media (min-width: 900px) { .turn { grid-template-columns: 1fr 1fr; gap: 40px; } }
+  .turn figure { margin: 0; }
+  .turn img { width: 100%; border: 1px solid var(--rule); border-radius: 10px; background: #fff; }
+  .turn figcaption { margin-top: 12px; text-wrap: pretty; }
+
+  .who { display: grid; gap: 32px; margin-top: 36px; }
+  @media (min-width: 760px) { .who { grid-template-columns: 1fr 1fr; gap: 64px; } }
+  .who ul { margin: 0; padding: 0; list-style: none; }
+  .who li { padding: 10px 0; border-top: 1px solid var(--rule); }
+
+  .begin { display: grid; gap: 10px; margin: 32px 0 0; max-width: 46rem; }
+  .begin pre { margin: 0 0 14px; padding: 18px 20px; background: var(--canvas); color: var(--canvas-ink); border-radius: 10px; font-size: 1rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .begin p { margin: 0; }
+  .links { display: flex; flex-wrap: wrap; gap: 8px 26px; margin: 26px 0 0; }
 
   /* "autists": the one loud word, in foil that drifts, with a few sparkles */
   .glitter {
@@ -161,258 +222,9 @@
     .glitter { -webkit-text-fill-color: currentColor; color: CanvasText; background: none; filter: none; }
     .sparkle { display: none; }
   }
-  .lede { font-size: 1.32rem; line-height: 1.5; color: var(--muted); max-width: 54rem; margin: 0 0 30px; text-wrap: pretty; }
-  .lede strong { color: var(--ink); font-weight: 500; }
-  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 44px; }
-  .btn {
-    display: inline-block;
-    padding: 11px 20px;
-    border-radius: 999px;
-    font: 500 1.05rem/1.2 var(--serif);
-    text-decoration: none;
-    border: 1.5px solid var(--ink);
-    color: var(--ink);
-  }
-  .btn.primary { background: var(--ink); color: var(--paper); }
-  .btn:hover { text-decoration: none; background: var(--ink); color: var(--paper); }
 
-  .reel { margin: 0; }
-  .reel .frame { position: relative; border-radius: 14px; overflow: hidden; background: var(--canvas); aspect-ratio: 16 / 9; }
-  .reel video { width: 100%; height: 100%; object-fit: cover; }
-  .reel .toggle {
-    position: absolute; right: 12px; bottom: 12px;
-    font: 500 0.85rem/1 var(--mono);
-    color: var(--canvas-ink);
-    background: rgba(23, 32, 51, 0.72);
-    border: 1px solid rgba(230, 234, 240, 0.28);
-    border-radius: 999px;
-    padding: 7px 12px;
-    cursor: pointer;
-  }
-  figcaption { font-size: 1rem; color: var(--muted); margin-top: 12px; max-width: var(--measure); }
-
-  /* sections */
-  section { padding: 76px 0 8px; }
-  h2 { font-size: clamp(1.9rem, 3.6vw, 2.5rem); line-height: 1.12; margin: 0 0 14px; }
-  h3 { font-size: 1.5rem; line-height: 1.2; margin: 0 0 10px; }
-  .intro { max-width: var(--measure); margin: 0 0 34px; }
-  .prose { max-width: var(--measure); }
-  .prose p { margin: 0 0 14px; }
-
-  /* outside: sheets that hold figures and screenshots */
-  .sheet {
-    background: var(--sheet);
-    border: 1px solid var(--rule);
-    border-radius: 10px;
-    padding: 18px;
-    overflow-x: auto;
-  }
-  .sheet img.figure { min-width: 620px; width: 100%; }
-  .scroll-hint { display: none; font-size: 0.9rem; color: var(--muted); margin: 8px 0 0; }
-  @media (max-width: 680px) { .scroll-hint { display: block; } }
-  .shot { margin: 0; }
-  .shot img { border: 1px solid var(--rule); border-radius: 8px; background: var(--sheet); }
-  .shot figcaption { font-size: 0.95rem; }
-
-  /* two ways in */
-  .ways { display: grid; gap: 40px; margin-top: 40px; }
-  @media (min-width: 900px) { .ways { grid-template-columns: 1fr 1fr; gap: 48px; } }
-  .ways > div { min-width: 0; }
-  .ways p { margin: 0 0 18px; max-width: 40rem; }
-
-  /* inside: the terminal and the house rules */
-  .term {
-    background: var(--canvas);
-    color: var(--canvas-ink);
-    border-radius: 10px;
-    padding: 16px 18px;
-    margin: 0 0 12px;
-    font: 400 0.84rem/1.6 var(--mono);
-    overflow-x: auto;
-    white-space: pre;
-  }
-  .term .p { color: var(--canvas-muted); user-select: none; }
-  .term .c { color: var(--canvas-muted); }
-  .term .ok { color: #9fc0ec; }
-  .note { font-size: 1rem; color: var(--muted); }
-
-  .grid-paper {
-    background-color: var(--source);
-    background-image:
-      linear-gradient(var(--grid) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-    background-size: 22px 22px;
-    border-radius: 10px;
-    padding: 22px 24px;
-    overflow-x: auto;
-  }
-  .rules {
-    margin: 0;
-    font: 400 0.95rem/1.75 var(--mono);
-    white-space: pre-wrap;
-    color: var(--ink);
-  }
-  .rules .k { color: var(--thread); }
-  .rules .c { color: var(--muted); font-style: italic; }
-
-  /* packages */
-  .pkg { margin-top: 56px; }
-  .pkg:first-of-type { margin-top: 8px; }
-  .pkg .prose { margin-bottom: 26px; }
-  .shots { display: grid; gap: 24px; margin-top: 24px; }
-  @media (min-width: 860px) { .shots.two { grid-template-columns: 1fr 1fr; } }
-  .links { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-top: 20px; font-size: 1.05rem; }
-
-  /* agent */
-  .asks { list-style: none; padding: 0; margin: 0; display: grid; gap: 18px; max-width: 46rem; }
-  .asks li { display: grid; gap: 4px; }
-  @media (min-width: 760px) { .asks li { grid-template-columns: 18rem 1fr; gap: 20px; align-items: baseline; } }
-  .asks code { font-size: 0.92rem; color: var(--thread); }
-
-  /* the one command, in the hero */
-  .cmd {
-    display: inline-flex; align-items: center; gap: 0.6em;
-    margin: 0 0 30px; padding: 10px 16px;
-    background: var(--canvas); color: var(--canvas-ink);
-    border-radius: 10px;
-    font: 400 1rem/1.3 var(--mono);
-    max-width: 100%; overflow-x: auto; white-space: nowrap;
-  }
-  .cmd .p { color: var(--canvas-muted); user-select: none; }
-  .cmd code { user-select: all; background: none; color: inherit; font-size: 1em; padding: 0; }
-
-  /* start: the terminal next to the tree it makes */
-  .made { display: grid; gap: 28px; }
-  @media (min-width: 1280px) { .made { grid-template-columns: max-content minmax(0, 1fr); gap: 32px; align-items: start; } }
-  .made > div { min-width: 0; }
-  .made h3 { font-size: 1.2rem; margin: 0 0 12px; }
-  .tree { white-space: pre; overflow-x: auto; font-size: 0.86rem; line-height: 1.7; }
-  .made .note { width: 0; min-width: 100%; }  /* wraps to the terminal's width instead of setting it */
-
-  /* one tool alone: the command first, at its own width, then the template */
-  #alone .ways { grid-template-columns: minmax(0, 1fr); gap: 40px; }
-  #alone .ways .term { width: max-content; max-width: 100%; }
-  #alone .ways .shot { max-width: 44rem; }
-
-  /* how it fits: three packages, three panes */
-  .trio { display: grid; gap: 16px; margin: 0 0 56px; }
-  @media (min-width: 900px) { .trio { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .part { background: var(--source); border-radius: 10px; padding: 20px 22px; }
-  .part h3 { font: 600 1.05rem/1.2 var(--mono); margin: 0 0 4px; }
-  .part .role { font-size: 0.95rem; color: var(--muted); margin: 0 0 12px; }
-  .part p { margin: 0 0 10px; font-size: 1.02rem; }
-  .part ul { margin: 0; padding: 0; list-style: none; font-size: 0.98rem; }
-  .part li { padding: 3px 0; }
-  .part li code { font-size: 0.86em; color: var(--thread); }
-  .part.lead { box-shadow: inset 0 0 0 1.5px var(--ink); }
-  .panes { display: grid; gap: 16px; margin: 0 0 14px; }
-  @media (min-width: 1000px) { .panes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .pane { min-width: 0; }
-  .pane .file { display: block; font: 400 0.82rem/1.3 var(--mono); color: var(--muted); margin: 0 0 6px; }
-  .pane pre { margin: 0; padding: 14px 16px; font-size: 0.84rem; line-height: 1.6; white-space: pre; overflow-x: auto; }
-  .pane .v { color: #172033; background: linear-gradient(transparent 10%, var(--marker) 10%, var(--marker) 92%, transparent 92%); padding: 0 0.12em; border-radius: 2px; }
-  .daily { margin-top: 40px; }
-
-  /* numbers that know where they came from */
-  .num {
-    font: inherit;
-    font-variant-numeric: tabular-nums;
-    color: #172033;
-    background: linear-gradient(transparent 10%, var(--marker) 10%, var(--marker) 92%, transparent 92%);
-    border: 0;
-    padding: 0 0.14em;
-    margin: 0;
-    cursor: pointer;
-    border-radius: 2px;
-  }
-  .num:hover, .num[aria-expanded="true"] { box-shadow: inset 0 -2px 0 #172033; }
-  /* The provenance sheet: the same panel the decks and blogs use */
-  .prov-backdrop {
-    position: fixed; inset: 0; z-index: 999;
-    background: rgba(0, 0, 0, 0.18);
-    opacity: 0; visibility: hidden;
-    transition: opacity 0.2s ease-out, visibility 0s linear 0.2s;
-    cursor: pointer;
-  }
-  .prov-panel {
-    --p-border: rgba(0, 0, 0, 0.10);
-    --p-muted: rgba(0, 0, 0, 0.55);
-    --p-fg: #0f172a;
-    --p-bg: #ffffff;
-    --p-card-bg: #ffffff;
-    --p-chip-bg: rgba(0, 0, 0, 0.05);
-    --p-blue: 96, 165, 250;
-    --p-amber: 245, 158, 11;
-    --p-green: 22, 163, 74;
-    position: fixed; top: 0; right: 0; bottom: 0; z-index: 1000;
-    width: min(420px, 90vw);
-    overflow-y: auto;
-    padding: 1.6rem 1.6rem 1.4rem;
-    background: var(--p-bg);
-    color: var(--p-fg);
-    font: 400 0.9rem/1.5 var(--serif);
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.08), -1px 0 0 rgba(0, 0, 0, 0.05);
-    transform: translateX(100%); opacity: 0; visibility: hidden;
-    transition: transform 0.24s cubic-bezier(0.32, 0.72, 0.24, 1), opacity 0.24s ease-out, visibility 0s linear 0.24s;
-  }
-  body.prov-open .prov-backdrop { opacity: 1; visibility: visible; transition: opacity 0.2s ease-out; }
-  body.prov-open .prov-panel { transform: none; opacity: 1; visibility: visible; transition: transform 0.24s cubic-bezier(0.32, 0.72, 0.24, 1), opacity 0.24s ease-out; }
-  .prov-head {
-    display: flex; align-items: baseline; justify-content: space-between;
-    margin-bottom: 1rem; padding-bottom: 0.7rem; border-bottom: 1px solid var(--p-border);
-  }
-  .prov-title { margin: 0; font: 600 0.72rem/1 var(--mono); text-transform: uppercase; letter-spacing: 0.12em; color: var(--p-muted); }
-  .prov-close {
-    background: transparent; border: 0; cursor: pointer;
-    font: 400 1.4rem/1 var(--serif); color: var(--p-muted);
-    padding: 0.05rem 0.45rem; border-radius: 4px;
-  }
-  .prov-close:hover { color: var(--p-fg); background: var(--p-chip-bg); }
-  .prov-description { font-size: 0.95rem; color: var(--p-muted); margin: 0 0 1.1rem; }
-  .prov-graph { display: flex; flex-direction: column; gap: 0.2rem; }
-  .prov-node { border: 1px solid var(--p-border); border-radius: 0.5rem; padding: 0.6rem 0.75rem; background: var(--p-card-bg); }
-  .prov-label { display: block; font: 600 0.62rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--p-muted); margin-bottom: 0.3rem; }
-  .prov-node ul { list-style: none; padding: 0; margin: 0; }
-  .prov-node li, .prov-command { font: 400 0.78rem/1.5 var(--mono); overflow-wrap: anywhere; }
-  .prov-node li + li { border-top: 1px dashed var(--p-border); margin-top: 0.25rem; padding-top: 0.3rem; }
-  .prov-node.inputs { background: rgba(var(--p-blue), 0.08); border-color: rgba(var(--p-blue), 0.32); }
-  .prov-node.command { background: rgba(var(--p-amber), 0.08); border-color: rgba(var(--p-amber), 0.32); }
-  .prov-node.output { background: rgba(var(--p-green), 0.08); border-color: rgba(var(--p-green), 0.40); }
-  .prov-arrow { display: flex; justify-content: center; color: var(--p-muted); font-size: 1.1rem; line-height: 1; height: 1.1rem; }
-  .prov-name { font: 600 0.85rem/1.4 var(--mono); }
-  .prov-value { display: inline-block; margin-left: 0.55rem; padding: 0.05rem 0.45rem; background: var(--p-chip-bg); border-radius: 0.25rem; font: 400 0.85rem/1.4 var(--mono); font-variant-numeric: tabular-nums; }
-  .prov-updated { font: 400 0.72rem/1.4 var(--mono); color: var(--p-muted); text-align: right; margin: 1rem 0 0; }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .prov-panel {
-      --p-border: rgba(255, 255, 255, 0.10);
-      --p-muted: rgba(255, 255, 255, 0.55);
-      --p-fg: rgba(255, 255, 255, 0.92);
-      --p-bg: #11161c;
-      --p-card-bg: #181f27;
-      --p-chip-bg: rgba(255, 255, 255, 0.06);
-      box-shadow: -8px 0 32px rgba(0, 0, 0, 0.5), -1px 0 0 rgba(255, 255, 255, 0.06);
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .prov-panel, .prov-backdrop, body.prov-open .prov-panel, body.prov-open .prov-backdrop { transition: none; }
-  }
-
-  footer {
-    margin-top: 96px;
-    border-top: 1px solid var(--rule);
-    padding: 28px 0 56px;
-    color: var(--muted);
-    font-size: 1rem;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px 32px;
-    justify-content: space-between;
-  }
-  footer p { margin: 0; max-width: 40rem; }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { scroll-behavior: auto !important; }
-  }
+  footer { margin-top: 112px; border-top: 1px solid var(--rule); padding: 28px 0 56px; color: var(--muted); font-size: 1rem; }
+  footer p { margin: 0; }
 </style>
 </head>
 <body>
@@ -421,10 +233,10 @@
   <header class="top">
     <a class="brand" href="/"><span>Sanitism</span></a>
     <nav aria-label="Site">
+      <a class="opt" href="#how">How it works</a>
+      <a class="opt" href="#claims">Claims</a>
       <a class="opt" href="#start">Start</a>
-      <a class="opt" href="#how">How it fits</a>
-      <a class="opt" href="#documents">Documents</a>
-      <a class="opt" href="#presentations">Presentations</a>
+      <a href="docs/">Docs</a>
       <details class="menu">
         <summary>GitHub</summary>
         <ul>
@@ -439,397 +251,172 @@
   <main>
     <div class="hero">
       <h1>Built for <span class="glitter">autists<span class="sparkle s1" aria-hidden="true"></span><span class="sparkle s2" aria-hidden="true"></span><span class="sparkle s3" aria-hidden="true"></span><span class="sparkle s4" aria-hidden="true"></span></span> to communicate their work, sanely.</h1>
-      <p class="lede"><strong>Autistic on the inside:</strong> one manifest, and every number traced to the script that made it. <strong>Sanitistic on the outside:</strong> a paper, a deck or a Word file your co-authors can simply read.</p>
-      <p class="cmd" aria-label="The command that starts a project"><span class="p">$</span><code>uvx sanitism init my-project</code></p>
+      <p class="promise">A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling.</p>
+      <p class="lede">Your AI agent writes the pipelines that produce your results, and records each claim with its scope and evidence.</p>
       <div class="actions">
         <a class="btn primary" href="#start">Start a project</a>
-        <a class="btn" href="https://document.sanitism.dev/manuscript/">Read a finished paper</a>
+        <a class="btn" href="docs/">Read the docs</a>
       </div>
 
-      <figure class="reel">
-        <div class="frame">
-          <video id="reel" autoplay muted loop playsinline preload="auto" poster="media/one-number-poster.jpg"
-                 aria-label="Animation: a value in manifest.yaml and a sentence in docs/results.md build into LaTeX, PDF, Word, HTML, slides and a blog post. The value changes from 12,453 to 12,618 and every output updates.">
-            <source src="media/one-number.mp4" type="video/mp4">
-          </video>
-          <button class="toggle" id="reel-toggle" type="button" aria-controls="reel">Pause</button>
-        </div>
-        <figcaption>One number in <code>manifest.yaml</code>, six outputs. Edit it once and every output follows, because none of them holds a copy.</figcaption>
-      </figure>
+      <div class="follow" id="follow">
+        <figure class="stop">
+          <figcaption>The pipeline, run</figcaption>
+          <div class="page plot">
+            <p class="from"><code>seedlings.csv</code> through <code>light-height</code></p>
+            <img src="figures/seedlings.png" width="1240" height="1040" alt="Heights of 38 seedlings after three weeks. The mean is 12.2 cm under white light and 15.0 cm under blue light.">
+            <p class="readout">Difference in cm: <mark data-pin>2.88</mark></p>
+          </div>
+        </figure>
+        <figure class="stop">
+          <figcaption>The claim, recorded</figcaption>
+          <div class="card">
+            <p class="value"><mark data-pin>2.88</mark> cm</p>
+            <p class="says">Surviving seedlings were taller on average under blue light than under white.</p>
+            <dl>
+              <div><dt>Scope</dt><dd>Seedlings alive after three weeks</dd></div>
+              <div><dt>Assumption</dt><dd>The two trays, one per light, were alike apart from the light</dd></div>
+              <div><dt>Evidence</dt><dd>A table cell, and the run that wrote it</dd></div>
+            </dl>
+          </div>
+        </figure>
+        <figure class="stop">
+          <figcaption>Your story</figcaption>
+          <div class="outs">
+            <div class="page paper-bit"><strong>Results</strong><p>Surviving seedlings under blue light were <mark data-pin>2.88</mark> cm taller on average than those under white light.</p></div>
+            <div class="page slide-bit"><p>Blue light:<br><mark data-pin>2.88</mark> cm taller</p><img src="figures/seedlings.png" width="1240" height="1040" alt=""></div>
+          </div>
+        </figure>
+        <svg aria-hidden="true"></svg>
+      </div>
     </div>
 
-    <section id="start" aria-labelledby="start-h">
-      <h2 id="start-h">Start with one command</h2>
-      <p class="intro">A paper, its proposal, the talks and the posts about the same work quote the same numbers, figures and tables. <code>sanitism init</code> gives all of them one repository: a document project, a presentation project, and a shared folder both read from. It needs <a href="https://docs.astral.sh/uv/">uv</a>; the talks also need Node.</p>
-
-      <div class="made">
-        <div>
-<pre class="term" aria-label="Terminal session"><span class="p">$ </span>uvx sanitism init my-project
-
-  <span class="ok">→</span> my-project  (my-project, document-sanity 0.3.0, presentation-sanity 0.5.0)
-    docs/      src/manuscript/, src/proposal/
-    present/   presentations/kickoff/
-    shared/    manifest.yaml, imported by every manifest above
-
-  next:
-    cd my-project
-    make install                       <span class="c"># uv sync (one .venv), npm install in present/</span>
-                                       <span class="c">#   manim needs ffmpeg, cairo, pango, LaTeX;</span>
-                                       <span class="c">#   `uv sync --no-default-groups` skips it</span>
-    make docs-html VERSION=manuscript   <span class="c"># → docs/out/manuscript/html/index.html</span>
-    make dev TARGET=kickoff:slides      <span class="c"># the deck, with live reload</span>
-    make check                         <span class="c"># both sides, before you share</span></pre>
-          <p class="note">That run wrote <button class="num" type="button" data-name="files_written" data-description="Files sanitism init wrote for a new joint project: both starters, the shared folder, the workspace files, and both agent skills in .claude/ and .agents/." data-inputs="sanitism 0.1.0 from PyPI|document-sanity 0.3.0|presentation-sanity 0.5.0" data-command="uvx sanitism init my-project" data-updated="2026-12-02">119</button> files into a plain folder. Add <code>--git</code> for a first commit, or run it inside a repository you already have.</p>
-        </div>
-        <div>
-          <h3>What you get</h3>
-          <div class="grid-paper">
-<pre class="rules tree">my-project/
-  <span class="k">shared/</span>
-    manifest.yaml   <span class="c"># both sides import it</span>
-    tables/
-  <span class="k">docs/</span>             <span class="c"># document-sanity</span>
-    src/manuscript/
-    src/proposal/
-    templates/  styles/
-  <span class="k">present/</span>          <span class="c"># presentation-sanity</span>
-    manifest.yaml
-    presentations/kickoff/
-    scenes/  shared/
-  pyproject.toml    <span class="c"># one uv workspace</span>
-  Makefile          <span class="c"># both sides</span>
-  .claude/skills/   <span class="c"># both agent skills</span></pre>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <section id="how" aria-labelledby="how-h">
-      <h2 id="how-h">How the three packages fit</h2>
-      <p class="intro"><code>sanitism</code> sets the repository up and keeps it current; it builds nothing itself. The building is done by the two tools it installs, each in its own folder, and each one also works on its own.</p>
+      <h2 id="how-h">How a project goes</h2>
+      <p class="sub">You bring the data and the questions. An AI agent, such as Claude Code or Codex, writes the code, runs it and keeps the records.</p>
 
-      <div class="trio">
-        <div class="part lead">
-          <h3>sanitism</h3>
-          <p class="role">the repository</p>
-          <ul>
-            <li><code>init</code> runs both tools' own <code>init</code> into <code>docs/</code> and <code>present/</code>, then adds <code>shared/</code> and the workspace</li>
-            <li><code>update</code> runs each tool's <code>update</code> and re-locks</li>
-            <li><code>pages init</code> writes one Pages workflow for both</li>
-          </ul>
-        </div>
-        <div class="part">
-          <h3>document-sanity</h3>
-          <p class="role">builds <code>docs/</code></p>
-          <ul>
-            <li>markdown and a manifest per document</li>
-            <li>LaTeX and PDF, Word from your template</li>
-            <li>HTML where every number opens its source</li>
-          </ul>
-        </div>
-        <div class="part">
-          <h3>presentation-sanity</h3>
-          <p class="role">builds <code>present/</code></p>
-          <ul>
-            <li>one project, every talk about the work</li>
-            <li>Slidev decks and their blog posts</li>
-            <li>PowerPoint with manim videos that still play</li>
-          </ul>
-        </div>
+      <ol class="steps">
+        <li class="step">
+          <div><h3>Ask your data a question</h3><p>Explore with the agent until you have a figure, a table or a number worth telling people about.</p></div>
+          <div class="chat">
+            <p class="you">My measurements are in data/seedlings.csv. Do seedlings grow taller under blue light?</p>
+            <p class="agent">Yes, by about 2.9 cm on average. Two seedlings have no height, so I left them out. Why are they blank?</p>
+            <p class="you">Both died before week three.</p>
+            <p class="agent">Then the claim covers surviving seedlings only. I’ll record that.</p>
+          </div>
+        </li>
+        <li class="step">
+          <div><h3>The analysis becomes a pipeline</h3><p>The agent writes it in <a href="https://www.commonwl.org/">Common Workflow Language</a>, so it runs again on a laptop or a cluster. Each recorded run lists its files, settings and code.</p></div>
+          <figure class="pic"><picture><source media="(max-width: 640px)" srcset="figures/pipeline-tall.svg" width="360" height="470"><img src="figures/pipeline.svg" width="640" height="330" loading="lazy" alt="seedlings.csv goes into a compare step, which writes two tables, and a plot step, which writes the figure. Two runs gave identical files."></picture></figure>
+        </li>
+        <li class="step">
+          <div><h3>You decide what to claim</h3><p>State it in your words, with its scope and assumptions. It is saved as a structured object that points at its evidence.</p></div>
+          <figure class="pic"><picture><source media="(max-width: 640px)" srcset="figures/claim-tall.svg" width="360" height="762"><img src="figures/claim.svg" width="640" height="390" loading="lazy" alt="A claim object: the statement, its scope, its assumption and its value 2.88 cm, linked to a cell of light_comparison.csv, the pipeline run and seedlings.csv."></picture></figure>
+        </li>
+        <li class="step wide">
+          <div><h3>Tell the story</h3><p>Place the claim in your text and the number on your slides. Click a number to see where it came from.</p></div>
+          <div class="pair">
+            <figure class="pic"><picture><source media="(max-width: 640px)" srcset="shots/review-page-tall.jpg" width="748" height="1464"><img src="shots/review-page.jpg" width="2800" height="1640" loading="lazy" alt="The results section of the example paper. The number 2.88 is selected, and a panel shows its claim, the input file, the pipeline run and the table cell."></picture><figcaption>The paper, and the evidence for one number</figcaption></figure>
+            <figure class="pic"><img src="shots/slide.jpg" width="1600" height="900" loading="lazy" alt="A slide: Surviving seedlings were taller under blue light, 2.88 cm, next to the same figure."><figcaption>The talk</figcaption></figure>
+          </div>
+        </li>
+        <li class="step">
+          <div><h3>Hand it to a colleague</h3><p>Data, pipelines, claims, paper and talk are one GitHub repository. Your colleague can rerun the analysis and check that every number still matches.</p></div>
+          <figure class="pic"><picture><source media="(max-width: 640px)" srcset="figures/share-tall.svg" width="360" height="590"><img src="figures/share.svg" width="640" height="360" loading="lazy" alt="One repository with the folders data, pipelines, accounts, docs and present goes back and forth between you and a colleague, who reruns the pipeline and checks the claims."></picture></figure>
+        </li>
+      </ol>
+      <p class="small">From a real session with made-up seedling data. The chat is shortened.</p>
+    </section>
+
+    <section id="claims" aria-labelledby="claims-h">
+      <h2 id="claims-h">The claim is the source of truth</h2>
+      <p class="sub">Claims are stored as <a href="https://github.com/broadinstitute/dapper">DAPPER</a> objects, an open model for scientific claims and the evidence under them.</p>
+      <div class="turn">
+        <figure><picture><source media="(max-width: 640px)" srcset="figures/copies-tall.svg" width="360" height="340"><img src="figures/copies.svg" width="560" height="340" loading="lazy" alt="A result is copied by hand into a paper, a talk and a proposal. The talk still shows an old number."></picture><figcaption>Usually a result is copied into each document, and the copies drift apart.</figcaption></figure>
+        <figure><picture><source media="(max-width: 640px)" srcset="figures/source-tall.svg" width="360" height="366"><img src="figures/source.svg" width="560" height="340" loading="lazy" alt="One claim object, resting on data, is cited by a paper, a talk and a proposal. All show the same number."></picture><figcaption>Here every document takes its number from one claim. Change the data, and the check names each claim that no longer fits.</figcaption></figure>
       </div>
+      <p class="small">Papers cite the claim itself. Slides show its number and figure.</p>
+    </section>
 
-      <h3>One number, both sides</h3>
-      <div class="prose"><p>Declare a value once in <code>shared/</code>. Every manifest <code>init</code> writes already imports from there, so the paper and the deck use the name as if it were their own, and the provenance travels with it.</p></div>
-      <div class="panes">
-        <div class="pane">
-          <span class="file">shared/manifest.yaml</span>
-<pre class="grid-paper rules">variables:
-  <span class="k">participants:</span>
-    value: <span class="v">12453</span>
-    format: ","
-    source: data/qc.csv
-    command: python scripts/qc.py</pre>
-        </div>
-        <div class="pane">
-          <span class="file">docs/src/manuscript/docs/results.md</span>
-<pre class="grid-paper rules">We analysed <span class="k">{{participants}}</span>
-participants.
-
-<span class="c">→ PDF, Word and HTML:</span>
-We analysed <span class="v">12,453</span>
-participants.</pre>
-        </div>
-        <div class="pane">
-          <span class="file">present/presentations/kickoff/slides.md</span>
-<pre class="grid-paper rules">We enrolled
-<span class="k">&lt;DataValue var="participants" /&gt;</span>
-participants.
-
-<span class="c">→ the deck and its post:</span>
-We enrolled <span class="v">12,453</span> participants.</pre>
-        </div>
-      </div>
-      <p class="note">The import is two lines in each manifest (<code>imports:</code> / <code>- from: ../shared</code>), and <code>init</code> writes them. Change 12453 once and both sides follow on the next build. A name lives in one place: move it to <code>shared/</code>, don't copy it, and <code>check</code> stops you if you do.</p>
-
-      <div class="daily">
-        <h3>Day to day, from the root</h3>
-        <ul class="asks">
-          <li><code>make install</code><span>One environment for the repository, and the talks' Node packages.</span></li>
-          <li><code>make check</code><span>Every document and every presentation: do all references resolve?</span></li>
-          <li><code>make docs-pdf VERSION=manuscript</code><span>Any target of <code>docs/Makefile</code>: <code>pdf</code>, <code>word</code>, <code>html</code>, <code>preview</code>.</span></li>
-          <li><code>make dev TARGET=kickoff:slides</code><span>A deck or post with live reload, re-read when a manifest changes.</span></li>
-          <li><code>make site</code><span>Both sides built into one <code>site/</code>, with an index linking them.</span></li>
-          <li><code>uvx sanitism@latest update</code><span>Move both tools to their newest releases: pins, agent skills, the lock.</span></li>
-          <li><code>uvx sanitism pages init</code><span>Write the GitHub Pages workflow that publishes <code>make site</code>.</span></li>
-        </ul>
+    <section aria-labelledby="who-h">
+      <h2 id="who-h">The agent does the bookkeeping</h2>
+      <div class="who">
+        <div><h3>You</h3><ul><li>Ask the questions</li><li>Judge the figures</li><li>Decide what may be claimed</li><li>Tell the story</li></ul></div>
+        <div><h3>Your agent</h3><ul><li>Writes and runs the pipelines</li><li>Records every run and file</li><li>Links each claim to its evidence</li><li>Checks the paper against the claims</li></ul></div>
       </div>
     </section>
 
-    <section aria-labelledby="flow-h">
-      <h2 id="flow-h">The two tools underneath</h2>
-      <p class="intro">What goes in, what comes out. You write plain text that diffs well; the tools print it, and the prose and the numbers never drift apart, because there is only one copy of each.</p>
-
-      <div class="pkg" id="documents">
-        <h3>document-sanity</h3>
-        <div class="prose">
-          <p>For papers, proposals and reports. Markdown and one <code>manifest.yaml</code> become LaTeX, a PDF, a Word document from your own template, and an interactive HTML page where every number opens its provenance.</p>
-        </div>
-        <div class="sheet">
-          <img class="figure" src="figures/document-pipeline.svg" width="971" height="486" loading="lazy"
-               alt="What you write: manifest.yaml, docs/*.md, figures, tables and refs.bib, and templates. One document-sanity check builds every target. What your readers get: LaTeX, PDF, Word, and interactive HTML where 12,453 traces back to data/qc.csv and scripts/qc.py.">
-        </div>
-        <p class="scroll-hint">Scroll the figure sideways to see all of it.</p>
-        <div class="shots">
-          <figure class="shot">
-            <img src="shots/doc-viewer.jpg" width="1600" height="762" loading="lazy"
-                 alt="The starter manuscript in the interactive HTML viewer: a contents sidebar, the title and authors, and an abstract whose numbers 1,247 and 0.87 are marked as clickable.">
-            <figcaption>The starter manuscript as interactive HTML. Each marked value opens the file, command and date it came from.</figcaption>
-          </figure>
-        </div>
-        <div class="links">
-          <a href="https://document.sanitism.dev/manuscript/">Open the paper</a>
-          <a href="https://document.sanitism.dev/manuscript/manuscript.pdf">Its PDF</a>
-          <a href="https://document.sanitism.dev/manuscript/manuscript.docx">Its Word file</a>
-          <a href="https://document.sanitism.dev/proposal/">A proposal</a>
-          <a href="https://github.com/yakaboskic/document-sanity">The tool</a>
-        </div>
+    <section id="start" aria-labelledby="start-h">
+      <h2 id="start-h">Start with your data</h2>
+      <div class="begin">
+        <p>Create a project:</p>
+        <pre>uvx sanitism init my-project --git</pre>
+        <p>Put your data in <code>data/</code>, open your agent there and ask:</p>
+        <pre>My measurements are in data/seedlings.csv. Do seedlings grow taller under blue light? Put the answer in the results, with a figure.</pre>
       </div>
-
-      <div class="pkg" id="presentations">
-        <h3>presentation-sanity</h3>
-        <div class="prose">
-          <p>For talks, and the blog post that goes with each one. A project holds every talk you give about it; a new version of a talk is a new folder, and all of them share the same numbers, figures and manim scenes.</p>
-        </div>
-        <div class="sheet">
-          <img class="figure" src="figures/presentation-pipeline.svg" width="971" height="454" loading="lazy"
-               alt="What you write: manifest.yaml, presentations/kickoff/v2 with slides.md and blog.md, scenes/*.py for manim, and shared components. presentation-sanity build renders scenes and figures once. What your audience gets: a Slidev deck, a blog post, and PowerPoint with the manim videos still playing.">
-        </div>
-        <p class="scroll-hint">Scroll the figure sideways to see all of it.</p>
-        <div class="shots two">
-          <figure class="shot">
-            <img src="shots/deck.jpg" width="1600" height="900" loading="lazy"
-                 alt="The example deck's title slide: Every number in this talk knows where it came from. This deck reports 12,453 participants. Click that number.">
-            <figcaption>The deck, presented from the browser.</figcaption>
-          </figure>
-          <figure class="shot">
-            <img src="shots/blog.jpg" width="1600" height="752" loading="lazy"
-                 alt="The example blog post: Every number should know where it came from, with the same 12,453 participants marked as a clickable value.">
-            <figcaption>Its blog post, reading the same numbers.</figcaption>
-          </figure>
-        </div>
-        <div class="links">
-          <a href="https://presentation.sanitism.dev/example/slides/">Open the deck</a>
-          <a href="https://presentation.sanitism.dev/example/blog/">Read the post</a>
-          <a href="https://github.com/yakaboskic/presentation-sanity">The tool</a>
-        </div>
-      </div>
-    </section>
-
-    <section id="alone" aria-labelledby="alone-h">
-      <h2 id="alone-h">Only need one of them?</h2>
-      <p class="intro">A paper with no talk, or a talk with no paper: start from either tool alone. You get the same project <code>sanitism</code> would put in <code>docs/</code> or <code>present/</code>, pinned to a release and with its agent skill. Every tool keeps a project current the same way: <code>uvx document-sanity@latest update</code>, <code>uvx presentation-sanity@latest update</code>.</p>
-      <div class="ways">
-        <div>
-          <h3>From the command line</h3>
-          <p>The same <code>uvx</code> pattern, one tool at a time. Add <code>--git</code> for a first commit.</p>
-<pre class="term" aria-label="Terminal session"><span class="p">$ </span>uvx document-sanity init my-paper
-
-  <span class="ok">→</span> my-paper  (my-paper, from document-sanity-template@48f73dd)
-    58 files written
-    documents: src/manuscript/, src/proposal/
-    agent skill: .claude/skills/document-sanity/ (Claude Code: /document-sanity) and .agents/skills/document-sanity/
-
-  next:
-    cd my-paper
-    uv sync                        <span class="c"># document-sanity, pinned; commit the uv.lock it writes</span>
-    make html VERSION=manuscript   <span class="c"># → out/manuscript/html/index.html</span>
-    make word VERSION=manuscript   <span class="c"># → out/manuscript/word/main.docx</span>
-    make pdf VERSION=manuscript    <span class="c"># needs TeX (pdflatex, bibtex)</span>
-    uv run document-sanity check   <span class="c"># every target, before you share</span></pre>
-          <p class="note">That run wrote <button class="num" type="button" data-name="files_written" data-description="Files init wrote for a new paper project, with both starters and the agent skill." data-inputs="document-sanity 0.3.0 from PyPI|document-sanity-template@48f73dd" data-command="uvx document-sanity init my-paper" data-updated="2026-12-02">58</button> files. For a set of talks, run the same command with <code>presentation-sanity</code> in place of <code>document-sanity</code>.</p>
-        </div>
-        <div>
-          <h3>From a GitHub template</h3>
-          <p>Open a template, click <strong>Use this template</strong>, and name your repo. You start with history, branches and pull requests.</p>
-          <figure class="shot">
-            <img src="shots/github-template.jpg" width="1400" height="1024" loading="lazy"
-                 alt="The document-sanity-template repository on GitHub, marked Public template, with its folders: .github/workflows, scripts, src, styles and templates, and files including AGENTS.md, Makefile, README.md, init.py and pyproject.toml.">
-            <figcaption>The document template on GitHub. There is <a href="https://github.com/yakaboskic/presentation-sanity-template">one for presentations</a> too.</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <section aria-labelledby="rules-h">
-      <h2 id="rules-h">House rules</h2>
-      <p class="intro">Written the way everything else is: once, in YAML.</p>
-      <div class="grid-paper">
-<pre class="rules"><span class="c"># sanitism.yaml</span>
-<span class="k">principles:</span>
-  <span class="k">one_manifest:</span> everything else is generated, never hand-edited
-  <span class="k">every_number_has_a_source:</span> the file, command and date travel with the value
-  <span class="k">versions_are_folders:</span> not branches, and not final_v3_REAL.docx
-  <span class="k">one_repo_per_obsession:</span> papers, proposals and talks share figures and numbers
-  <span class="k">same_input_same_output:</span> a rebuild never surprises your co-authors</pre>
-      </div>
-    </section>
-
-    <section aria-labelledby="agent-h">
-      <h2 id="agent-h">Your agent knows the rules too</h2>
-      <p class="intro"><code>sanitism init</code> installs both tools' skills at the root of the repository, for Claude Code and other coding agents, so you can ask for the work instead of looking up flags. Each skill knows its project root is <code>docs/</code> or <code>present/</code>.</p>
-      <ul class="asks">
-        <li><code>/document-sanity onboard</code><span>Turn a folder of Word files, PDFs and CSVs into a new document.</span></li>
-        <li><code>/document-sanity check</code><span>Build every output and catch broken references before you share.</span></li>
-        <li><code>/presentation-sanity new</code><span>Start the next version of a talk as a new folder.</span></li>
-        <li><code>/presentation-sanity deploy</code><span>Publish to GitHub Pages, after confirming the work is meant to be public.</span></li>
-      </ul>
+      <p class="links"><a href="docs/getting-started.html">Getting started</a> <a href="https://document.sanitism.dev/manuscript/">An example paper</a> <a href="https://presentation.sanitism.dev/example/slides/">An example talk</a></p>
     </section>
   </main>
 
   <footer>
-    <p>sanitism v0.1.0 passes <button class="num" type="button" data-name="tests_passed" data-description="sanitism's test suite at the v0.1.0 release." data-inputs="yakaboskic/sanitism@0d32804|tests/*.py" data-command="uv run pytest" data-updated="2026-12-02">14</button> tests, document-sanity v0.3.0 passes <button class="num" type="button" data-name="tests_passed" data-description="document-sanity's test suite at the v0.3.0 release. One more test is skipped on purpose: it covers the Word layout script that the template no longer ships." data-inputs="yakaboskic/document-sanity@27ad5e9|tests/*.py" data-command="uv run pytest" data-updated="2026-12-02">229</button> and presentation-sanity v0.5.0 passes <button class="num" type="button" data-name="tests_passed" data-description="presentation-sanity's test suite at the v0.5.0 release." data-inputs="yakaboskic/presentation-sanity@f8f5344|tests/*.py" data-command="uv run pytest" data-updated="2026-12-02">127</button>. Click a number for its source.</p>
-    <p>MIT licensed. <a href="https://github.com/yakaboskic/sanitism">This page's source</a>.</p>
+    <p>MIT licensed. <a href="https://github.com/yakaboskic/sanitism">Source on GitHub</a>.</p>
   </footer>
 </div>
 
-<div class="prov-backdrop" id="prov-backdrop"></div>
-<aside class="prov-panel" id="prov" role="dialog" aria-modal="true" aria-labelledby="prov-title" tabindex="-1">
-  <header class="prov-head">
-    <h2 class="prov-title" id="prov-title">Provenance</h2>
-    <button type="button" class="prov-close" id="prov-close" aria-label="Close (Esc)" title="Close (Esc)">×</button>
-  </header>
-  <p class="prov-description" id="prov-description"></p>
-  <div class="prov-graph" id="prov-graph"></div>
-  <p class="prov-updated" id="prov-updated"></p>
-</aside>
-
 <script>
-  // The reel: honour reduced motion, and give a pause control.
-  (function () {
-    var video = document.getElementById("reel");
-    var toggle = document.getElementById("reel-toggle");
-    if (!video || !toggle) return;
-    function sync() { toggle.textContent = video.paused ? "Play" : "Pause"; }
-    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) { video.removeAttribute("autoplay"); video.pause(); }
-    toggle.addEventListener("click", function () {
-      if (video.paused) { video.play(); } else { video.pause(); }
-    });
-    video.addEventListener("play", sync);
-    video.addEventListener("pause", sync);
-    sync();
-  })();
-
   // The GitHub menu closes on an outside click or Escape.
   (function () {
     var menu = document.querySelector("details.menu");
-    if (!menu) return;
     document.addEventListener("click", function (e) { if (menu.open && !menu.contains(e.target)) menu.open = false; });
     document.addEventListener("keydown", function (e) {
       if (e.key === "Escape" && menu.open) { menu.open = false; menu.querySelector("summary").focus(); }
     });
   })();
 
-  // Numbers that know where they came from: the provenance sheet.
+  // The thread: one line through the same number, from the data to the claim to the page.
   (function () {
-    var panel = document.getElementById("prov");
-    var backdrop = document.getElementById("prov-backdrop");
-    var closeBtn = document.getElementById("prov-close");
-    var graph = document.getElementById("prov-graph");
-    var desc = document.getElementById("prov-description");
-    var updated = document.getElementById("prov-updated");
-    var opener = null;
-    function node(kind, label, body) {
-      var el = document.createElement("div");
-      el.className = "prov-node " + kind;
-      var l = document.createElement("span");
-      l.className = "prov-label";
-      l.textContent = label;
-      el.appendChild(l);
-      el.appendChild(body);
-      return el;
+    var box = document.getElementById("follow"), svg = box.querySelector("svg");
+    var pins = box.querySelectorAll("[data-pin]"), first = true;
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function draw() {
+      var o = box.getBoundingClientRect(), wide = window.matchMedia("(min-width: 900px)").matches;
+      var r = Array.prototype.map.call(pins, function (p) {
+        var b = p.getBoundingClientRect();
+        var c = p.closest(".page, .card").getBoundingClientRect();
+        return { l: c.left - o.left, r: c.right - o.left, t: c.top - o.top, b: c.bottom - o.top, y: (b.top + b.bottom) / 2 - o.top };
+      });
+      svg.textContent = "";
+      [[0, 1], [1, 2], [1, 3]].forEach(function (pair, i) {
+        var a = r[pair[0]], b = r[pair[1]], from, to, d;
+        if (wide) {
+          var mid = (a.r + b.l) / 2;
+          from = [a.r, a.y]; to = [b.l, b.y];
+          d = "M" + from + " C" + mid + " " + a.y + " " + mid + " " + b.y + " " + to;
+        } else if (i < 2) {  // stacked: straight down to the next card, right of its caption
+          from = [a.r - 44, a.b]; to = [b.r - 44, b.t];
+          d = "M" + from + " L" + to;
+        } else {  // the second page: past the first one, along its edge
+          from = [a.r, a.b - 40]; to = [b.r, b.y];
+          var x = a.r + 9;
+          d = "M" + from + " Q" + x + " " + from[1] + " " + x + " " + (from[1] + 12) + " V" + (to[1] - 12) + " Q" + x + " " + to[1] + " " + to;
+        }
+        var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        svg.appendChild(path);
+        [from, to].forEach(function (at) {
+          var dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", at[0]); dot.setAttribute("cy", at[1]); dot.setAttribute("r", 5);
+          svg.appendChild(dot);
+        });
+        if (first && !still) {
+          var n = path.getTotalLength();
+          path.style.strokeDasharray = n;
+          path.animate([{ strokeDashoffset: n }, { strokeDashoffset: 0 }], { duration: 700, delay: i ? 900 : 200, fill: "backwards", easing: "ease-in-out" });
+        }
+      });
+      first = false;
     }
-    function arrow() {
-      var a = document.createElement("div");
-      a.className = "prov-arrow";
-      a.setAttribute("aria-hidden", "true");
-      a.textContent = "↓";
-      return a;
-    }
-    function fill(btn) {
-      var d = btn.dataset;
-      desc.textContent = d.description || "";
-      desc.hidden = !d.description;
-      graph.textContent = "";
-      var inputs = (d.inputs || "").split("|").filter(Boolean);
-      if (inputs.length) {
-        var ul = document.createElement("ul");
-        inputs.forEach(function (path) { var li = document.createElement("li"); li.textContent = path; ul.appendChild(li); });
-        graph.appendChild(node("inputs", inputs.length > 1 ? "inputs" : "source", ul));
-        graph.appendChild(arrow());
-      }
-      if (d.command) {
-        var c = document.createElement("div");
-        c.className = "prov-command";
-        c.textContent = d.command;
-        graph.appendChild(node("command", "command", c));
-        graph.appendChild(arrow());
-      }
-      var out = document.createElement("div");
-      var name = document.createElement("span");
-      name.className = "prov-name";
-      name.textContent = d.name || "value";
-      var value = document.createElement("span");
-      value.className = "prov-value";
-      value.textContent = btn.textContent.trim();
-      out.appendChild(name);
-      out.appendChild(value);
-      graph.appendChild(node("output", "variable", out));
-      updated.textContent = d.updated ? "updated " + d.updated : "";
-    }
-    function open(btn) {
-      if (opener) opener.setAttribute("aria-expanded", "false");
-      fill(btn);
-      opener = btn;
-      btn.setAttribute("aria-expanded", "true");
-      document.body.classList.add("prov-open");
-      closeBtn.focus({ preventScroll: true });
-    }
-    function close() {
-      if (!opener) return;
-      document.body.classList.remove("prov-open");
-      opener.setAttribute("aria-expanded", "false");
-      opener.focus({ preventScroll: true });
-      opener = null;
-    }
-    document.querySelectorAll("button.num").forEach(function (btn) {
-      btn.setAttribute("aria-expanded", "false");
-      btn.setAttribute("aria-controls", "prov");
-      btn.addEventListener("click", function () { if (opener === btn) { close(); } else { open(btn); } });
-    });
-    closeBtn.addEventListener("click", close);
-    backdrop.addEventListener("click", close);
-    document.addEventListener("keydown", function (e) { if (e.key === "Escape" && opener) { e.preventDefault(); close(); } });
+    (document.fonts ? document.fonts.ready : Promise.resolve()).then(function () { window.addEventListener("load", draw); if (document.readyState === "complete") draw(); });
+    window.addEventListener("resize", draw);
   })();
 </script>
 </body>

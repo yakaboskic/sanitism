@@ -1,0 +1,20 @@
+# The order of the documentation, for scripts/build_docs.py: the sidebar, the
+# previous/next links and llms.txt. Every page in docs/ has to be listed.
+- section: Start
+  pages:
+    - {file: index.md, title: Overview, about: "From data to a claim to a story, in one picture."}
+    - {file: getting-started.md, title: Getting started, about: "Install, start a project and ask your data a question."}
+- section: Working on a project
+  pages:
+    - {file: data.md, title: Bring your data, about: "What goes in git, and what to do with large or private files."}
+    - {file: pipelines.md, title: Analyse it, about: "Explore with an agent; keep what matters as a CWL pipeline with a recorded run."}
+    - {file: accounts.md, title: Record the claim, about: "What you assert, its scope and assumptions, and the evidence under it, as a DAPPER object."}
+    - {file: storytelling.md, title: Tell the story, about: "Place claims, numbers and figures in papers and talks, and follow them back."}
+    - {file: maintain.md, title: Share and update, about: "Hand the repository to a colleague, rerun, update the tools, publish."}
+- section: Reference
+  pages:
+    - {file: philosophy.md, title: Principles, about: "Why it works this way, and the practices that follow."}
+    - {file: project-layout.md, title: Folders, about: "What each folder holds and who writes it."}
+    - {file: by-hand.md, title: Every step by hand, about: "The commands behind the agent's work, with a complete example, and how to run on a cluster."}
+    - {file: commands.md, title: Commands, about: Every sanitism command and make target.}
+    - {file: accounts-and-evidence.md, title: File formats, about: "The contract for run records, handles, locations and the evidence file."}

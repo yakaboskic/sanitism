@@ -1,0 +1,83 @@
+/* The documentation pages. The colours are the landing page's (site/index.html). */
+:root {
+  --paper: #f5f7f6; --sheet: #ffffff; --source: #eef2f7; --ink: #172033; --muted: #566175;
+  --rule: #d6dde6; --thread: #2563a8; --marker: #ffe14d; --canvas: #172033; --canvas-ink: #e6eaf0; --canvas-muted: #9aa8bd;
+  --serif: "Newsreader", "Iowan Old Style", Charter, Georgia, serif;
+  --mono: "IBM Plex Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --paper: #10151f; --sheet: #182133; --source: #182133; --ink: #e6eaf0; --muted: #9aa5b8; --rule: #273246; --thread: #8db8f2; }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.125rem/1.6 var(--serif); font-optical-sizing: auto; }
+a { color: var(--thread); text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 2px solid var(--thread); outline-offset: 3px; border-radius: 3px; }
+img { display: block; max-width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 8px; background: #fff; }
+article p > img:only-child, article picture img { width: 100%; margin: 24px 0; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: 16px; top: 8px; z-index: 5; background: var(--paper); padding: 4px 8px; }
+
+.top, .layout { max-width: 88rem; margin: 0 auto; padding: 0 16px; }
+.top { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding-top: 22px; padding-bottom: 22px; }
+.brand { font: 600 1.25rem/1 var(--serif); text-decoration: none; }
+.brand span { color: #172033; background: linear-gradient(transparent 8%, var(--marker) 8%, var(--marker) 94%, transparent 94%); padding: 0 0.16em; border-radius: 2px; }
+.top nav { display: flex; gap: 20px; font-size: 1rem; }
+.top nav a { color: var(--muted); text-decoration: none; }
+.top nav a:hover, .top nav a[aria-current] { color: var(--ink); }
+
+.layout { display: grid; gap: 8px 48px; grid-template-columns: minmax(0, 1fr); }
+main { min-width: 0; padding-bottom: 72px; }
+article { max-width: 46rem; }
+.pages, .contents { font-size: 1rem; line-height: 1.35; }
+.pages summary { cursor: pointer; color: var(--muted); padding: 10px 0; }
+.pages h2, .contents h2 { font: 600 0.95rem/1.3 var(--serif); margin: 18px 0 6px; }
+.pages ul, .contents ul { list-style: none; margin: 0; padding: 0; }
+.pages li a, .contents li a { display: block; padding: 5px 0; color: var(--muted); text-decoration: none; }
+.pages li a:hover, .contents li a:hover { color: var(--ink); text-decoration: underline; }
+.pages li a[aria-current] { color: var(--ink); font-weight: 600; }
+.contents { display: none; }
+@media (min-width: 901px) {
+  .top, .layout { padding-left: 40px; padding-right: 40px; }
+  .layout { grid-template-columns: 13rem minmax(0, 1fr); }
+  .pages { position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-bottom: 24px; }
+  .pages summary { display: none; }
+}
+@media (min-width: 1240px) {
+  .layout { grid-template-columns: 13rem minmax(0, 46rem) minmax(11rem, 1fr); }
+  .contents { display: block; position: sticky; top: 0; align-self: start; max-height: 100vh; overflow-y: auto; padding-bottom: 24px; }
+}
+
+h1, h2, h3 { font-weight: 500; letter-spacing: -0.012em; line-height: 1.15; text-wrap: pretty; }
+article h1 { font-size: clamp(2.1rem, 4vw, 2.8rem); margin: 8px 0 18px; }
+article h2 { font-size: 1.7rem; margin: 48px 0 12px; }
+article h3 { font-size: 1.3rem; margin: 32px 0 10px; }
+article p, article ul, article ol { margin: 0 0 16px; }
+article ul, article ol { padding-left: 1.4em; }
+article li { margin: 0 0 6px; }
+/* a quotation is something to say to the agent */
+article blockquote { margin: 0 0 12px; padding: 12px 18px; background: var(--source); border-left: 3px solid var(--thread); border-radius: 0 8px 8px 0; }
+article blockquote p { margin: 0; }
+code, pre { font-family: var(--mono); }
+:not(pre) > code { font-size: 0.84em; background: var(--source); padding: 0.08em 0.32em; border-radius: 4px; overflow-wrap: break-word; }
+a > code { color: inherit; }
+
+.code { position: relative; margin: 0 0 20px; }
+.code pre { margin: 0; padding: 16px 18px; background: var(--canvas); color: var(--canvas-ink); border-radius: 10px; font-size: 0.84rem; line-height: 1.6; overflow-x: auto; max-height: 34rem; }
+.copy { position: absolute; right: 10px; bottom: 10px; font: 400 0.78rem/1 var(--mono); color: var(--canvas-ink); background: #2b3750; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; opacity: 0; }
+.code:hover .copy, .copy:focus-visible { opacity: 1; }
+@media (hover: none) { .copy { opacity: 1; } }
+
+.table { overflow-x: auto; margin: 0 0 20px; }
+table { border-collapse: collapse; width: 100%; font-size: 1.02rem; line-height: 1.45; }
+th, td { text-align: left; vertical-align: top; padding: 9px 18px 9px 0; border-bottom: 1px solid var(--rule); }
+th { font-weight: 600; }
+thead tr:has(th:empty):not(:has(th:not(:empty))) { display: none; }
+
+.turn { display: flex; justify-content: space-between; gap: 24px; max-width: 46rem; margin-top: 56px; padding-top: 20px; border-top: 1px solid var(--rule); }
+.turn a { text-decoration: none; }
+.turn a:hover { text-decoration: underline; }
+.turn span { display: block; font-size: 0.95rem; color: var(--muted); }
+.turn a[rel="next"] { margin-left: auto; text-align: right; }
+.source { max-width: 46rem; display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 1rem; margin: 24px 0 0; }

@@ -22,14 +22,27 @@ make install
 
 `init` asks for a title and an author, then writes a plain folder. Add `--git` for a first commit.
 `make install` creates one Python environment for the whole repository and installs the Node
-packages for `present/`. Without manim's system libraries, run these two instead:
+packages for `present/`. Commit the `uv.lock` it writes: it gives a co-author the same versions.
+
+### Without manim
+
+manim needs system libraries that not every machine has. To leave it out, replace `make install`
+with:
 
 ```bash
 uv sync --no-default-groups
 (cd present && npm install)
+export UV_NO_SYNC=1
 ```
 
-Commit the `uv.lock` this writes. It is what gives a co-author the same versions.
+`UV_NO_SYNC` stops `uv run`, which the `make` targets use, from installing manim after all. Set it
+in each new terminal, and run the `uv sync` line again whenever `uv.lock` changes. In a project with
+[accounts](accounts.md), DAPPER is left out as well, so ask for it by name:
+
+```bash
+uvx sanitism accounts install --no-sync    # once per project
+uv sync --no-default-groups --group accounts
+```
 
 ## Build something
 

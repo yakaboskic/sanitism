@@ -12,7 +12,8 @@ and their provenance. The manuscript is still written by hand; the account sits 
 uvx sanitism accounts install
 ```
 
-This pins one DAPPER release in the root `pyproject.toml` and installs it. Everyone on the project
+This pins one DAPPER release in the root `pyproject.toml` and installs it, together with the rest of
+the environment ([without manim](getting-started.md#without-manim) if you need that). Everyone on the project
 then uses the same release, which matters because another one can give the same record another id.
 `sanitism update` never moves the pin. To move it yourself:
 

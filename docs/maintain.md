@@ -49,7 +49,8 @@ commit.
 ## Work with co-authors
 
 - Someone who only reads needs the PDF, the Word file or the page.
-- Someone who edits runs `uv sync --no-default-groups` and `make docs-html VERSION=manuscript`.
+- Someone who edits the paper can install [without manim](getting-started.md#without-manim), then
+  run `make docs-html VERSION=manuscript`.
 - A co-author who works in Word sends the file back, and you carry the changes into the Markdown.
   Word is an output, so nothing is read back from it.
 - After a merge conflict in `shared/evidence.json` or `uv.lock`, don't edit the file. Run
@@ -75,6 +76,13 @@ to publish it.
 2. Create `pipelines/<name>/` and record a run ([Pipelines](pipelines.md)).
 3. `uvx sanitism accounts install`, then write the first account ([Accounts](accounts.md)).
 4. Add `evidence:` to one document's manifest.
+5. A project from before sanitism 0.2 has no `make evidence`. Copy that target from a new project's
+   `Makefile`, or run the two commands it stands for:
+
+   ```bash
+   uv run --with sanitism sanitism accounts lint
+   uv run --with sanitism sanitism accounts export
+   ```
 
 Start with a single number you care about. Everything else in the paper keeps working, and the
 review page shows what is left to trace.

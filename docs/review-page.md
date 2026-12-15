@@ -18,7 +18,7 @@ Without that line, the document builds as it did before.
 | traced | matches a claim in an account, by name and value |
 | computed from traced | was calculated on the page, and everything it uses is traced |
 | computed from untraced | was calculated on the page, and something it uses is not traced |
-| with a provenance note | has a `source` or `command` in a manifest, which nothing checks |
+| with a provenance note | has a note in a manifest (`description`, `source`, `data`, `command`), which nothing checks |
 | typed by hand | has only a value |
 
 A figure or table is traced when the printed file has the checksum of a file in an account. The

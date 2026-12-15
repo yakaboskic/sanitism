@@ -3,8 +3,15 @@
 A tutorial. You measure twelve plants, count the tall ones with a two-step pipeline, and print the
 count in a paper where a click on the number opens the run that produced it.
 
-It needs [uv](https://docs.astral.sh/uv/) and Docker, and takes a project made with
-`uvx sanitism init`. Every file is shown in full, with its path above it.
+It needs [uv](https://docs.astral.sh/uv/) and Docker. Start from a new project in git, because the
+run record notes which files git ignores:
+
+```bash
+uvx sanitism init plant-heights --git
+cd plant-heights
+```
+
+Every file you add is shown in full, with its path above it.
 
 ## 1. The data
 
@@ -199,6 +206,9 @@ An account lists your claims and what each one rests on. It is a
 ```bash
 uvx sanitism accounts install
 ```
+
+This also installs the project's Python environment, manim included. If your machine lacks manim's
+system libraries, follow [Without manim](getting-started.md#without-manim) instead.
 
 Each number needs its exact place in the file. DAPPER finds it for you, given a spreadsheet-style
 cell:

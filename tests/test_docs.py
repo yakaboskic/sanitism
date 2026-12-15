@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 import pytest
+import yaml
 
 from sanitism import cli
 
@@ -100,5 +101,6 @@ def test_the_tutorial_works_as_written(tmp_path, monkeypatch, capsys):
                                      "plants_total": "growth/heights#claim-total"}
     # the code version and the run are the ones the account states
     run = evidence["objects"]["growth/heights#run"]
-    assert run["record"].startswith("pipelines/plot-heights/runs/")
-    assert run["code_version"][:12] in text.split("## 4.")[1].split("## 5.")[0]
+    record = yaml.safe_load((tmp_path / run["record"]).read_text())
+    assert run["code_version"] == record["code_version"]
+    assert record["code_version"][:12] in text.split("## 4.")[1].split("## 5.")[0]

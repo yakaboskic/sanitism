@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>@@TITLE@@</title>
+<meta name="description" content="@@ABOUT@@">
+<link rel="alternate" type="text/markdown" href="@@MARKDOWN@@">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='5' y='17' width='22' height='8' fill='%23ffe14d'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23ffffff'%3Es%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@0,400;0,600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../docs.css">
+</head>
+<body>
+<a class="skip" href="#content">Skip to the text</a>
+<header class="top">
+  <a class="brand" href="../"><span>Sanitism</span></a>
+  <nav aria-label="Site">
+    <a href="./" aria-current="true">Docs</a>
+    <a href="https://github.com/yakaboskic/sanitism">GitHub</a>
+  </nav>
+</header>
+<div class="layout">
+  <details class="pages" open>
+    <summary>All pages</summary>
+    <nav aria-label="Documentation">
+@@SIDEBAR@@
+    </nav>
+  </details>
+  <main id="content">
+    <article>
+@@BODY@@
+    </article>
+    <nav class="turn" aria-label="Previous and next page">@@TURN@@</nav>
+    <p class="source"><a href="@@MARKDOWN@@">This page as Markdown</a> <a href="@@SOURCE@@">Source on GitHub</a></p>
+  </main>
+  <nav class="contents" aria-label="On this page">@@CONTENTS@@</nav>
+</div>
+<script>
+  // On a narrow screen the page list starts closed.
+  if (window.matchMedia("(max-width: 900px)").matches) document.querySelector(".pages").open = false;
+  document.querySelectorAll(".copy").forEach(function (button) {
+    button.addEventListener("click", function () {
+      navigator.clipboard.writeText(button.parentNode.querySelector("code").textContent).then(function () {
+        button.textContent = "Copied";
+        setTimeout(function () { button.textContent = "Copy"; }, 1500);
+      });
+    });
+  });
+</script>
+</body>
+</html>

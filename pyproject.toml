@@ -37,7 +37,13 @@ Issues = "https://github.com/yakaboskic/sanitism/issues"
 sanitism = "sanitism.cli:main"
 
 [dependency-groups]
+# scripts/build_docs.py, which turns docs/ into sanitism.dev/docs
+docs = [
+    "markdown-it-py>=3",
+    "pyyaml>=6.0",
+]
 dev = [
+    {include-group = "docs"},
     "dapper-model[lint]",
     "jsonschema>=4",
     "openpyxl>=3.1",

@@ -61,6 +61,13 @@ The manifests under `docs/src/` and `present/manifest.yaml` already import
 everything `shared/` declares; a manifest can import from another document or
 from the presentation project the same way. See [shared/README.md](shared/README.md).
 
+## Trace a number to its run
+
+`source` and `command` are notes. To have a number checked against the file
+and the pipeline run behind it, add a workflow under `pipelines/` and an
+account of your claims under `accounts/`. The
+[tutorial](https://sanitism.dev/docs/trace-a-number.html) goes through it.
+
 ## Python packages
 
 The root `pyproject.toml` is a uv workspace over `docs/` and `present/`, so

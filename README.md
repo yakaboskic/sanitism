@@ -8,8 +8,13 @@ by side, with a shared manifest both import from.
 
 Built for autists to communicate their work, sanely.
 
-This repository holds two things: the `sanitism` package (`src/sanitism/`)
-and the landing page at [sanitism.dev](https://sanitism.dev) (`site/`).
+The documentation is at [sanitism.dev/docs](https://sanitism.dev/docs/):
+getting started, a tutorial from a pipeline to a traced number, guides, and
+the reasons behind the design.
+
+This repository holds three things: the `sanitism` package (`src/sanitism/`),
+the documentation (`docs/`, Markdown) and the landing page at
+[sanitism.dev](https://sanitism.dev) (`site/`).
 
 ## `uvx sanitism init`
 
@@ -102,11 +107,24 @@ publishing. That needs a one-time setup on pypi.org: a trusted publisher for
 project `sanitism`, repository `yakaboskic/sanitism`, workflow `release.yml`,
 environment `pypi`.
 
-## The landing page
+## The website
 
-`site/` is published to GitHub Pages by
-[`.github/workflows/pages.yml`](.github/workflows/pages.yml) on every push to
-`main`. The custom domain is set in the repo's Pages settings, so no `CNAME`
+`scripts/build_docs.py` puts the landing page (`site/`) and the documentation
+(`docs/*.md`) together in `_site/`. Look at it before you push:
+
+```bash
+uv run python scripts/build_docs.py --serve    # http://127.0.0.1:8000
+```
+
+To add a page, write `docs/<page>.md` and list it in `docs/nav.yaml`. Link to
+other pages as `page.md#heading`, which works on GitHub as well; a link that
+leads nowhere stops the build. Each page is also published as Markdown, with
+`/llms.txt` and `/llms-full.txt`, for agents. A code block that starts with
+` ```yaml title=path/to/file ` shows a whole file: the tests write out the
+tutorial's files and run them.
+
+[`.github/workflows/pages.yml`](.github/workflows/pages.yml) builds and
+publishes it on every push to `main`. The custom domain is set in the repo's Pages settings, so no `CNAME`
 file is needed.
 
 ## Sources for the visuals

@@ -2,9 +2,10 @@
 
 Built for autists to communicate their work, sanely.
 
-We record the claims so that you can focus on the storytelling. Analyse your
-data with an AI agent, record what you find as claims tied to that data, and
-place them in your papers and talks.
+A lot of research communication is bookkeeping. We do it for you, so you can
+focus on the storytelling. Your AI agent writes the pipelines that produce your
+results and records each claim with its scope and evidence. You place the claims
+in your papers and talks.
 
 ![Data becomes a pipeline, the pipeline supports a claim, and the claim goes into the story.](site/figures/story.svg)
 

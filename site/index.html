@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sanitism</title>
-<meta name="description" content="We record the claims so that you can focus on the storytelling. Analyse your data with an AI agent, record what you find as claims tied to that data, and cite them in your papers and talks.">
+<meta name="description" content="A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling. An AI agent writes the pipelines that produce your results and records each claim with its scope and evidence.">
 <meta property="og:title" content="Sanitism">
-<meta property="og:description" content="We record the claims so that you can focus on the storytelling.">
+<meta property="og:description" content="A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling.">
 <meta property="og:image" content="https://sanitism.dev/shots/review-page.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23172033'/%3E%3Crect x='5' y='17' width='22' height='8' fill='%23ffe14d'/%3E%3Ctext x='16' y='24' font-family='Georgia,serif' font-size='20' text-anchor='middle' fill='%23ffffff'%3Es%3C/text%3E%3C/svg%3E">
@@ -114,6 +114,7 @@
   .stop figcaption { margin: 0 0 10px; font-size: 1.1rem; font-weight: 500; }
   .page { background: var(--sheet); color: #172033; border: 1px solid var(--rule); border-radius: 4px; }
   .plot { padding: 12px; }
+  .plot .from { margin: 0; padding: 2px 2px 10px; font-size: 1.02rem; color: #4a5568; }
   .readout { margin: 0; padding: 10px 2px 4px; font-size: 1.15rem; text-align: right; }
   .card { background: var(--canvas); color: var(--canvas-ink); border-radius: 14px; padding: 22px 24px; }
   .card .value { margin: 0 0 10px; font-size: 1.9rem; line-height: 1.2; }
@@ -250,8 +251,8 @@
   <main>
     <div class="hero">
       <h1>Built for <span class="glitter">autists<span class="sparkle s1" aria-hidden="true"></span><span class="sparkle s2" aria-hidden="true"></span><span class="sparkle s3" aria-hidden="true"></span><span class="sparkle s4" aria-hidden="true"></span></span> to communicate their work, sanely.</h1>
-      <p class="promise">We record the claims so that you can focus on the storytelling.</p>
-      <p class="lede">Analyse your data with an AI agent. Sanitism ties what you find to that data, ready to place in a paper or a talk.</p>
+      <p class="promise">A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling.</p>
+      <p class="lede">Your AI agent writes the pipelines that produce your results, and records each claim with its scope and evidence.</p>
       <div class="actions">
         <a class="btn primary" href="#start">Start a project</a>
         <a class="btn" href="docs/">Read the docs</a>
@@ -259,8 +260,9 @@
 
       <div class="follow" id="follow">
         <figure class="stop">
-          <figcaption>Your data, analysed</figcaption>
+          <figcaption>The pipeline, run</figcaption>
           <div class="page plot">
+            <p class="from"><code>seedlings.csv</code> through <code>light-height</code></p>
             <img src="figures/seedlings.png" width="1240" height="1040" alt="Heights of 38 seedlings after three weeks. The mean is 12.2 cm under white light and 15.0 cm under blue light.">
             <p class="readout">Difference in cm: <mark data-pin>2.88</mark></p>
           </div>

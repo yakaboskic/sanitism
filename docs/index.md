@@ -1,6 +1,6 @@
 # Sanitism documentation
 
-We record the claims so that you can focus on the storytelling.
+A lot of research communication is bookkeeping. We do it for you, so you can focus on the storytelling.
 
 ![Data becomes a pipeline, the pipeline supports a claim, and the claim goes into the story. Any number can be followed back to the data.](../site/figures/story.svg)
 
